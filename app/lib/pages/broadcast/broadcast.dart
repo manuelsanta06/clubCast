@@ -71,9 +71,9 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
     WidgetsBinding.instance.addObserver(this);
     unawaited(_setScreenAwake(true));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    scenes=BroadcastScenes(_cameraController);
+    scenes=BroadcastScenes(_cameraController,localizations:()=>AppLocalizations.of(context)!);
     scenes.addListener(_onScenesChanged);
-    session=BroadcastSession(_cameraController);
+    session=BroadcastSession(_cameraController,localizations:()=>AppLocalizations.of(context)!);
     session.addListener(_onSessionChanged);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
@@ -154,7 +154,7 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
             _buildBroadcastControl(),
             const Spacer(),
             Tooltip(
-              message:_audioMuted?'Activar micrófono':'Silenciar micrófono',
+              message:_audioMuted?l10n.microphoneEnable:l10n.microphoneMute,
               child:GlintedButton(
                 onPressed:scenes.ready&&!_changingAudio&&
                     state!=BroadcastState.connecting&&state!=BroadcastState.stopping
@@ -190,22 +190,22 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
             Expanded(child:AspectRatio(aspectRatio:1,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.changeGoals(home:true,delta:1):null,
               mainColor:BroadcastColors.positive,
-              child:Text("+1 L"),
+              child:Text(l10n.goalAdjustment('+1',l10n.homeTeamShort)),
             ))),
             Expanded(child:AspectRatio(aspectRatio:1,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.changeGoals(home:true,delta:-1):null,
               mainColor:BroadcastColors.negative,
-              child:Text("-1 L")
+              child:Text(l10n.goalAdjustment('-1',l10n.homeTeamShort))
             ))),
             Expanded(child:AspectRatio(aspectRatio:1,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.changeGoals(home:false,delta:1):null,
               mainColor:BroadcastColors.positive,
-              child:Text("+1 V")
+              child:Text(l10n.goalAdjustment('+1',l10n.awayTeamShort))
             ))),
             Expanded(child:AspectRatio(aspectRatio:1,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.changeGoals(home:false,delta:-1):null,
               mainColor:BroadcastColors.negative,
-              child:Text("-1 V")
+              child:Text(l10n.goalAdjustment('-1',l10n.awayTeamShort))
             ))),
           ]),
           //TIME
@@ -213,12 +213,12 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
             Expanded(child:AspectRatio(aspectRatio:1/1.25,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.adjustTime(60):null,
               mainColor:BroadcastColors.positive,
-              child:Text("+60s"),
+              child:Text(l10n.timeAdjustment('+60')),
             ))),
             Expanded(child:AspectRatio(aspectRatio:1/1.25,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.adjustTime(1):null,
               mainColor:BroadcastColors.positive,
-              child:Text("+1s")
+              child:Text(l10n.timeAdjustment('+1'))
             ))),
             Expanded(child:AspectRatio(aspectRatio:1/1.25,child:GlintedButton(
               onPressed:scenes.ready?scenes.toggleClock:null,
@@ -228,12 +228,12 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
             Expanded(child:AspectRatio(aspectRatio:1/1.25,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.adjustTime(-60):null,
               mainColor:BroadcastColors.negative,
-              child:Text("-60s")
+              child:Text(l10n.timeAdjustment('-60'))
             ))),
             Expanded(child:AspectRatio(aspectRatio:1/1.25,child:GlintedButton(
               onPressed:scenes.ready?()=>scenes.adjustTime(-1):null,
               mainColor:BroadcastColors.negative,
-              child:Text("-1s")
+              child:Text(l10n.timeAdjustment('-1'))
             ))),
           ]),
         ])),
@@ -248,7 +248,8 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
     return AspectRatio(aspectRatio:4,child:GlintedButton(
       onPressed:!scenes.ready&&!scenes.changing?scenes.setup:null,
       mainColor:scenes.error==null?BroadcastColors.grey:BroadcastColors.negative,
-      child:Text(scenes.error??'Preparando tanteador…',textAlign:TextAlign.center),
+      child:Text(scenes.error??AppLocalizations.of(context)!.scoreboardPreparing,
+        textAlign:TextAlign.center),
     ));
   }
 
@@ -302,13 +303,14 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
   }
 
   Widget _buildBroadcastControl(){
+    final l10n=AppLocalizations.of(context)!;
     switch (state){
       case BroadcastState.idle:
         return GlintedButton(
           onPressed:scenes.ready && !scenes.changing && session.canStart?_startStreaming:null,
           mainColor:BroadcastColors.positive,
           padding:EdgeInsets.symmetric(vertical:5,horizontal:3),
-          child:Row(children:[Icon(Icons.play_arrow),Text('Transmitir')]),
+          child:Row(children:[Icon(Icons.play_arrow),Text(l10n.broadcastAction)]),
         );
 
       case BroadcastState.live:
@@ -319,13 +321,14 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
           padding:EdgeInsets.symmetric(vertical:5,horizontal:3),
           child:Row(children:state==BroadcastState.live?[
             Icon(Icons.cell_tower),
-            Text("Transmitiendo")
+            Text(l10n.broadcastLive)
           ]:[
             SizedBox.square(
               dimension:IconTheme.of(context).size,
               child:const CircularProgressIndicator(strokeWidth:2),
             ),
-            Text("Reconectando · Detener"),
+            SizedBox(width:5),
+            Text(l10n.broadcastReconnecting),
           ]),
         );
 
@@ -337,7 +340,8 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
           child:Row(children:[
             SizedBox.square(dimension:IconTheme.of(context).size,
               child:const CircularProgressIndicator(strokeWidth:2)),
-            Text(_videoModesReady?'Conectando · Cancelar':'Preparando cámara…'),
+            SizedBox(width:5),
+            Text(_videoModesReady?l10n.broadcastConnecting:l10n.cameraPreparing),
           ]),
         );
 
@@ -351,7 +355,7 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
               dimension:IconTheme.of(context).size,
               child:const CircularProgressIndicator(strokeWidth:2),
             ),
-            Text('Deteniendo…'),
+            Text(l10n.broadcastStopping),
           ]),
         );
 
@@ -360,7 +364,7 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
           onPressed:session.canStart && !scenes.changing?_retryStreaming:null,
           mainColor:BroadcastColors.positive,
           padding:EdgeInsets.symmetric(vertical:5,horizontal:3),
-          child:Text(session.stopFailed?'Reintentar detención':'Reintentar'),
+          child:Text(session.stopFailed?l10n.retryStopBroadcast:l10n.retry),
         );
     }
   }
@@ -432,8 +436,8 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
     }catch(error){
       debugPrint('Microphone toggle failed: $error');
       if(!mounted)return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content:Text('No se pudo cambiar el estado del micrófono. Intentá nuevamente.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content:Text(AppLocalizations.of(context)!.microphoneChangeFailed),
       ));
     }finally{
       if(mounted)setState((){_changingAudio=false;});

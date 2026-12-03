@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 import 'package:flutter/material.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:rtmp_streaming/rtmp_streaming.dart';
 
 class BroadcastSettings{
@@ -76,7 +77,7 @@ class _BroadcastSettingsDialogState extends State<BroadcastSettingsDialog>{
       if(mounted){
         setState((){
           _saving=false;
-          _error='No se pudieron aplicar los ajustes. Intentá nuevamente.';
+          _error=AppLocalizations.of(context)!.settingsApplyFailed;
         });
       }
     }
@@ -84,6 +85,7 @@ class _BroadcastSettingsDialogState extends State<BroadcastSettingsDialog>{
 
   @override
   Widget build(BuildContext context){
+    final l10n=AppLocalizations.of(context)!;
     return Theme(
       data:ThemeData.dark().copyWith(colorScheme:ColorScheme.fromSeed(
         seedColor:const Color(0xFF7656B3),brightness:Brightness.dark,
@@ -96,15 +98,15 @@ class _BroadcastSettingsDialogState extends State<BroadcastSettingsDialog>{
             backgroundColor:const Color(0xFF22283A).withValues(alpha:0.96),
             insetPadding:const EdgeInsets.all(20),
             scrollable:true,
-            title:const Text('Configuración'),
+            title:Text(l10n.broadcastSettingsTitle),
             content:SizedBox(width:320,child:Column(mainAxisSize:MainAxisSize.min,children:[
               DropdownButtonFormField<CameraVideoMode>(
                 key:ValueKey(('resolution',_locked)),
                 initialValue:resolution,
-                decoration:const InputDecoration(labelText:'Resolución'),
+                decoration:InputDecoration(labelText:l10n.resolution),
                 items:[for(final resolution in widget.modes)
                   DropdownMenuItem(value:resolution,
-                    child:Text(resolution.label)),
+                    child:Text(l10n.resolutionValue(resolution.width,resolution.height))),
                 ],
                 onChanged:_locked || _saving?null:
                   (value)=>setState((){
@@ -116,29 +118,28 @@ class _BroadcastSettingsDialogState extends State<BroadcastSettingsDialog>{
               DropdownButtonFormField<int>(
                 key:ValueKey(('fps',_locked,resolution)),
                 initialValue:_locked?widget.settings.fps:_fps,
-                decoration:const InputDecoration(labelText:'Fotogramas por segundo'),
+                decoration:InputDecoration(labelText:l10n.frameRate),
                 items:[for(final fps in resolution.frameRates)
-                  DropdownMenuItem(value:fps,child:Text('$fps FPS')),
+                  DropdownMenuItem(value:fps,child:Text(l10n.frameRateValue(fps))),
                 ],
                 onChanged:_locked || _saving?null:
                   (value)=>setState((){_fps=value!;}),
               ),
               const SizedBox(height:20),
-              Text('Bitrate de video: $_bitrateKbps kbps'),
+              Text(l10n.videoBitrate(_bitrateKbps)),
               Slider(
                 value:_bitrateKbps.toDouble(),min:100,max:20000,divisions:199,
-                label:'$_bitrateKbps kbps',
+                label:l10n.bitrateValue(_bitrateKbps),
                 onChanged:_saving?null:(value)=>setState((){_bitrateKbps=value.round();}),
               ),
               Text(_locked
-                ?'Resolución y FPS bloqueados al transmitir.'
-                :'Resolución y FPS se aplican al iniciar.',
+                ?l10n.captureSettingsLocked:l10n.captureSettingsOnStart,
                 style:Theme.of(context).textTheme.bodySmall),
               const SizedBox(height:12),
               SwitchListTile(
                 contentPadding:EdgeInsets.zero,
-                title:const Text('Cuenta regresiva'),
-                subtitle:Text(_countdown?'Muestra el tiempo restante.':'Muestra el tiempo transcurrido.'),
+                title:Text(l10n.clockCountdown),
+                subtitle:Text(_countdown?l10n.clockRemainingDescription:l10n.clockElapsedDescription),
                 value:_countdown,
                 onChanged:_saving?null:(value)=>setState((){_countdown=value;}),
               ),
@@ -149,9 +150,9 @@ class _BroadcastSettingsDialogState extends State<BroadcastSettingsDialog>{
             ])),
             actions:[
               TextButton(onPressed:_saving?null:()=>Navigator.of(context).pop(),
-                child:const Text('Cancelar')),
+                child:Text(l10n.cancel)),
               FilledButton(onPressed:_saving?null:_save,
-                child:Text(_saving?'Aplicando…':'Aplicar')),
+                child:Text(_saving?l10n.settingsApplying:l10n.settingsApply)),
             ],
           );
         },

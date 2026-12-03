@@ -7,9 +7,104 @@
   "confirmStartBroadcastTitle": "¿Iniciar la transmisión?",
   "confirmStartBroadcastMessage": "Se empezará a enviar video y audio.",
   "confirmStopBroadcastTitle": "¿Detener la transmisión?",
-  "confirmStopBroadcastMessage": "Se dará por terminada la transmision.",
+  "confirmStopBroadcastMessage": "Se dará por terminada la transmisión.",
   "confirmLeaveBroadcastTitle": "¿Salir de la transmisión?",
-  "confirmLeaveBroadcastMessage": "Para salir de esta pantalla se terminaraá la transmisión.",
+  "confirmLeaveBroadcastMessage": "Para salir de esta pantalla se terminará la transmisión.",
   "stopBroadcastAndLeave": "Detener y salir",
-  "broadcastSettingsNotSaved": "Los ajustes se aplicaron, pero no se pudieron guardar en este teléfono."
+  "broadcastSettingsNotSaved": "Los ajustes se aplicaron, pero no se pudieron guardar en este teléfono.",
+  "appTitle": "clubCast",
+  "broadcastAction": "Transmitir",
+  "broadcastLive": "Transmitiendo",
+  "broadcastReconnecting": "Reconectando",
+  "broadcastConnecting": "Conectando",
+  "cameraPreparing": "Preparando cámara…",
+  "broadcastStopping": "Deteniendo…",
+  "retry": "Reintentar",
+  "retryStopBroadcast": "Reintentar detención",
+  "microphoneEnable": "Activar micrófono",
+  "microphoneMute": "Silenciar micrófono",
+  "microphoneChangeFailed": "No se pudo cambiar el estado del micrófono. Volvé a intentarlo.",
+  "homeTeam": "Local",
+  "awayTeam": "Visitante",
+  "homeTeamShort": "L",
+  "awayTeamShort": "V",
+  "goalAdjustment": "{goals} {team}",
+  "@goalAdjustment": {
+    "placeholders": {
+      "goals": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAdjustment": "{seconds} s",
+  "@timeAdjustment": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "scenePreMatch": "Prepartido",
+  "sceneMatch": "Partido",
+  "sceneZoom": "Zoom",
+  "sceneHalftime": "Entretiempo",
+  "sceneStartingSoon": "Ya empieza",
+  "scoreboardPreparing": "Preparando tanteador…",
+  "scoreboardSetupFailed": "No se pudo preparar el tanteador. Tocá para reintentar.",
+  "scoreboardUpdateFailed": "No se pudo actualizar el tanteador.",
+  "sceneChangeFailed": "No se pudo cambiar de escena. Volvé a intentarlo.",
+  "sceneRestoreFailed": "No se pudo restaurar el encuadre. Volvé a abrir esta pantalla.",
+  "broadcastStartFailed": "No se pudo iniciar la transmisión. Revisá la conexión y volvé a intentarlo.",
+  "broadcastStopFailed": "No se pudo detener la transmisión. Volvé a intentarlo.",
+  "broadcastConnectionTimeout": "La conexión tardó demasiado. Revisá internet y volvé a intentarlo.",
+  "broadcastInterrupted": "La transmisión se interrumpió. Revisá la conexión y volvé a intentarlo.",
+  "broadcastSettingsTitle": "Configuración",
+  "resolution": "Resolución",
+  "resolutionValue": "{height}p ({width}×{height})",
+  "@resolutionValue": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "frameRate": "Fotogramas por segundo",
+  "frameRateValue": "{fps} FPS",
+  "@frameRateValue": {
+    "placeholders": {
+      "fps": {
+        "type": "int"
+      }
+    }
+  },
+  "videoBitrate": "Bitrate de video: {bitrate} kbps",
+  "@videoBitrate": {
+    "placeholders": {
+      "bitrate": {
+        "type": "int"
+      }
+    }
+  },
+  "bitrateValue": "{bitrate} kbps",
+  "@bitrateValue": {
+    "placeholders": {
+      "bitrate": {
+        "type": "int"
+      }
+    }
+  },
+  "captureSettingsLocked": "Resolución y FPS bloqueados al transmitir.",
+  "captureSettingsOnStart": "Resolución y FPS se aplican al iniciar la transmisión.",
+  "clockCountdown": "Cuenta regresiva",
+  "clockRemainingDescription": "Muestra el tiempo restante.",
+  "clockElapsedDescription": "Muestra el tiempo transcurrido.",
+  "settingsApplying": "Aplicando…",
+  "settingsApply": "Aplicar",
+  "settingsApplyFailed": "No se pudieron aplicar los ajustes. Volvé a intentarlo."
 }

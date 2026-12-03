@@ -1,3 +1,4 @@
+import 'package:app/l10n/app_localizations_es.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:app/pages/broadcast/broadcastScenes.dart';
@@ -9,6 +10,7 @@ import 'package:rtmp_streaming/rtmp_streaming.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
+  final l10n=AppLocalizationsEs();
   const channel=MethodChannel('com.rtmp_streaming');
   final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late CameraController camera;
@@ -29,7 +31,7 @@ void main(){
     calls=[];
     camera=CameraController(ResolutionPreset.high);
     camera.value=camera.value.copyWith(isInitialized:true);
-    scenes=BroadcastScenes(camera);
+    scenes=BroadcastScenes(camera,localizations:()=>l10n);
     messenger.setMockMethodCallHandler(channel,(call) async{
       calls.add(call);
       return respond(call);
@@ -81,7 +83,7 @@ void main(){
     expect(message.visible,isTrue);
     expect(message.x,32);
     expect(message.y+message.height,720-32);
-    expect(message.elements.whereType<OverlayText>().single.text,'ya empieza');
+    expect(message.elements.whereType<OverlayText>().single.text,l10n.sceneStartingSoon);
     expect(camera.overlays.modules['scoreboard']!.visible,isFalse);
     expect(calls.where((call)=>call.method=='setZoom').last.arguments,{'zoom':1.0});
     scenes.changeGoals(home:false,delta:1);
@@ -110,7 +112,7 @@ void main(){
     expect(message.visible,isTrue);
     expect(message.x,32);
     expect(message.y+message.height,720-32);
-    expect(message.elements.whereType<OverlayText>().single.text,'entretiempo');
+    expect(message.elements.whereType<OverlayText>().single.text,l10n.sceneHalftime);
     scenes.changeGoals(home:true,delta:1);
     scenes.adjustTime(60);
     await settle();
@@ -124,12 +126,12 @@ void main(){
     expect(restored.elements.whereType<OverlayText>().firstWhere((text)=>text.id=='score').text,'1 – 0');
     expect(restored.elements.whereType<OverlayText>().firstWhere((text)=>text.id=='clock').text,'01:00');
     await scenes.changeScene(BroadcastScene.preMatch);
-    expect(camera.overlays.modules['sceneMessage']!.elements.whereType<OverlayText>().single.text,'ya empieza');
+    expect(camera.overlays.modules['sceneMessage']!.elements.whereType<OverlayText>().single.text,l10n.sceneStartingSoon);
   });
 
   test('long team names keep the enlarged halftime scoreboard inside the frame',() async{
     scenes.dispose();
-    scenes=BroadcastScenes(camera,
+    scenes=BroadcastScenes(camera,localizations:()=>l10n,
       homeName:List.filled(200,'A').join(),awayName:List.filled(200,'B').join());
     await scenes.setup();
     await scenes.changeScene(BroadcastScene.halftime);
@@ -163,7 +165,7 @@ void main(){
     expect(restored.scale,original.scale);
     expect(restored.visible,isTrue);
     expect(camera.overlays.modules['sceneMessage']!.visible,isTrue);
-    expect(camera.overlays.modules['sceneMessage']!.elements.whereType<OverlayText>().single.text,'entretiempo');
+    expect(camera.overlays.modules['sceneMessage']!.elements.whereType<OverlayText>().single.text,l10n.sceneHalftime);
   });
 
   test('setup can retry after the second module fails without duplicating the scoreboard',() async{

@@ -1,3 +1,5 @@
+import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/app_localizations_es.dart';
 import 'dart:async';
 import 'package:app/pages/broadcast/broadcastSettings.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,7 @@ import 'package:rtmp_streaming/rtmp_streaming.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
+  final l10n=AppLocalizationsEs();
   const channel=MethodChannel('com.rtmp_streaming');
   final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late CameraController camera;
@@ -31,7 +34,10 @@ void main(){
   });
 
   Future<void> open(WidgetTester tester,{bool Function()? isLocked}) async{
-    await tester.pumpWidget(MaterialApp(home:Builder(builder:(context)=>Scaffold(
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates:AppLocalizations.localizationsDelegates,
+      supportedLocales:AppLocalizations.supportedLocales,
+      home:Builder(builder:(context)=>Scaffold(
       body:Column(children:[
         StatefulBuilder(key:previewKey,builder:(context,setState)=>const Text('Preview')),
         ElevatedButton(onPressed:()=>showDialog<void>(
@@ -232,7 +238,7 @@ void main(){
     await select720p(tester);
     await tester.tap(find.text('Aplicar'));
     await tester.pumpAndSettle();
-    expect(find.text('No se pudieron aplicar los ajustes. Intentá nuevamente.'),findsOneWidget);
+    expect(find.text(l10n.settingsApplyFailed),findsOneWidget);
     expect(applied.resolution,fullHd);
     fail=false;
     await tester.tap(find.text('Aplicar'));

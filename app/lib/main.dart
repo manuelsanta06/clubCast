@@ -13,7 +13,7 @@ class MainApp extends StatelessWidget{
   @override
   Widget build(BuildContext context){
     return MaterialApp(
-      title:"clubCast",
+      onGenerateTitle:(context)=>AppLocalizations.of(context)!.appTitle,
       themeMode:ThemeMode.system,
       darkTheme:ThemeData.dark().copyWith(
         filledButtonTheme:FilledButtonThemeData(

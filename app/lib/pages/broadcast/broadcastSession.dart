@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 import 'dart:async';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rtmp_streaming/rtmp_streaming.dart';
 import 'broadcastSettings.dart';
@@ -7,12 +8,16 @@ import 'broadcastSettings.dart';
 enum BroadcastState{idle,connecting,live,reconnecting,stopping,failed}
 
 class BroadcastSession extends ChangeNotifier{
-  BroadcastSession(this.camera,{this.connectionTimeout=const Duration(minutes:2)}){
+  BroadcastSession(this.camera,{
+    required this.localizations,this.connectionTimeout=const Duration(minutes:2),
+  }){
     _lastEvent=camera.value.event;
     camera.addListener(_onCameraChanged);
   }
 
   final CameraController camera;
+  final AppLocalizations Function() localizations;
+  AppLocalizations get l10n=>localizations();
   final Duration connectionTimeout;
   BroadcastState state=BroadcastState.idle;
   String? error;
@@ -52,7 +57,7 @@ class BroadcastSession extends ChangeNotifier{
     }catch(exception){
       if(_current(generation)){
         debugPrint('Broadcast start failed: $exception');
-        await _fail('No se pudo iniciar la transmisión. Revisá la conexión y tocá Reintentar.');
+        await _fail(l10n.broadcastStartFailed);
       }
     }finally{
       _starting=false;
@@ -76,7 +81,7 @@ class BroadcastSession extends ChangeNotifier{
       if(_current(generation)){
         state=BroadcastState.failed;
         stopFailed=true;
-        error='No se pudo detener la transmisión. Tocá Reintentar detención.';
+        error=l10n.broadcastStopFailed;
       }
     }
     if(_current(generation))notifyListeners();
@@ -118,7 +123,7 @@ class BroadcastSession extends ChangeNotifier{
     // One deadline for the whole outage; repeated retry events cannot extend it.
     _timeout=Timer(connectionTimeout,(){
       if(_current(generation) && active){
-        unawaited(_fail('La conexión tardó demasiado. Revisá internet y tocá Reintentar.'));
+        unawaited(_fail(l10n.broadcastConnectionTimeout));
       }
     });
   }
@@ -144,7 +149,7 @@ class BroadcastSession extends ChangeNotifier{
       case 'camera_closing':
       case 'error':
         debugPrint('Broadcast interrupted: $event');
-        unawaited(_fail('La transmisión se interrumpió. Revisá la conexión y tocá Reintentar.'));
+        unawaited(_fail(l10n.broadcastInterrupted));
         break;
     }
   }

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 import 'dart:async';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rtmp_streaming/rtmp_streaming.dart';
 import 'scoreboard.dart';
@@ -15,11 +16,12 @@ class SceneConfig{
   final Set<String> visibleModules;
   final double scoreboardScale;
   final bool centerScoreboardX;
-  final String? message;
+  final String Function(AppLocalizations)? message;
 }
 
 class BroadcastScenes extends ChangeNotifier{
   BroadcastScenes(this.camera,{
+    required this.localizations,
     this.homeName='SAGAB',this.awayName='Gasoleras',
     this.homeBadge=const TeamBadge.asset('assets/teams/home.png'),
     this.awayBadge=const TeamBadge.asset('assets/teams/away.png'),
@@ -29,14 +31,17 @@ class BroadcastScenes extends ChangeNotifier{
   }
 
   final CameraController camera;
+  final AppLocalizations Function() localizations;
+  AppLocalizations get l10n=>localizations();
   final String homeName,awayName;
   final TeamBadge homeBadge,awayBadge;
-  static const configs={
-    BroadcastScene.preMatch:SceneConfig(zoom:1,visibleModules:{'sceneMessage'},message:'ya empieza'),
+  static final configs={
+    BroadcastScene.preMatch:SceneConfig(zoom:1,visibleModules:{'sceneMessage'},
+      message:(l10n)=>l10n.sceneStartingSoon),
     BroadcastScene.match:SceneConfig(zoom:1,visibleModules:{'scoreboard'}),
     BroadcastScene.penalty:SceneConfig(zoom:2,visibleModules:{'scoreboard'}),
     BroadcastScene.halftime:SceneConfig(zoom:1,visibleModules:{'scoreboard','sceneMessage'},
-      scoreboardScale:2,centerScoreboardX:true,message:'entretiempo'),
+      scoreboardScale:2,centerScoreboardX:true,message:(l10n)=>l10n.sceneHalftime),
   };
 
   BroadcastScene scene=BroadcastScene.match;
@@ -86,9 +91,9 @@ class BroadcastScenes extends ChangeNotifier{
       if(!camera.overlays.modules.containsKey('sceneMessage')){
         await camera.overlays.add(OverlayModule(
           id:'sceneMessage',width:260,height:64,x:32,y:720-64-32,visible:false,zIndex:10,
-          elements:const [
-            OverlayRect(id:'background',width:260,height:64,colorArgb:0xB010131D),
-            OverlayText(id:'message',text:'ya empieza',x:12,y:7,width:236,height:50,
+          elements:[
+            const OverlayRect(id:'background',width:260,height:64,colorArgb:0xB010131D),
+            OverlayText(id:'message',text:l10n.sceneStartingSoon,x:12,y:7,width:236,height:50,
               fontSize:36,bold:true),
           ],
         ));
@@ -98,7 +103,7 @@ class BroadcastScenes extends ChangeNotifier{
       _lastTime=time;
     }catch(exception){
       if(!_disposed){
-        error='No se pudo preparar el tanteador. Toca para reintentar.';
+        error=l10n.scoreboardSetupFailed;
         debugPrint('Scoreboard setup failed: $exception');
       }
     }finally{
@@ -126,9 +131,9 @@ class BroadcastScenes extends ChangeNotifier{
         if(!_disposed)await _apply(previous,controls);
       }catch(restoreError){
         debugPrint('Scene restore failed: $restoreError');
-        if(!_disposed)error='No se pudo restaurar el encuadre. Volvé a abrir la pantalla.';
+        if(!_disposed)error=l10n.sceneRestoreFailed;
       }
-      if(!_disposed)error??='No se pudo cambiar de escena. Intentá nuevamente.';
+      if(!_disposed)error??=l10n.sceneChangeFailed;
     }finally{
       changing=false;
       if(!_disposed)notifyListeners();
@@ -148,8 +153,10 @@ class BroadcastScenes extends ChangeNotifier{
     if(scoreboard.x!=x || scoreboard.y!=y || scoreboard.scale!=scale){
       await camera.overlays.place('scoreboard',x:x,y:y,scale:scale);
     }
-    if(config.message!=null){
-      await camera.overlays.setText('sceneMessage','message',config.message!);
+    if(_disposed)return;
+    final message=config.message?.call(l10n);
+    if(message!=null){
+      await camera.overlays.setText('sceneMessage','message',message);
     }
     // Reuse both modules; scene changes only update placement and visibility.
     for(final module in camera.overlays.modules.values){
@@ -235,7 +242,7 @@ class BroadcastScenes extends ChangeNotifier{
       await camera.overlays.setText('scoreboard',id,text);
     }catch(exception){
       if(_disposed)return;
-      error='No se pudo actualizar el tanteador.';
+      error=l10n.scoreboardUpdateFailed;
       debugPrint('Scoreboard update failed: $exception');
       notifyListeners();
     }

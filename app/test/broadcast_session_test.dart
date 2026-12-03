@@ -1,3 +1,4 @@
+import 'package:app/l10n/app_localizations_es.dart';
 import 'dart:async';
 import 'package:app/pages/broadcast/broadcastScenes.dart';
 import 'package:app/pages/broadcast/broadcastSession.dart';
@@ -9,6 +10,7 @@ import 'package:rtmp_streaming/rtmp_streaming.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
+  final l10n=AppLocalizationsEs();
   const channel=MethodChannel('com.rtmp_streaming');
   const events=EventChannel('com.rtmp_streaming.eventchannel/91');
   final messenger=TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -47,7 +49,7 @@ void main(){
     camera=CameraController(ResolutionPreset.high);
     await camera.initialize(CameraDescription(name:'0'));
     await Future<void>.microtask((){});
-    session=BroadcastSession(camera);
+    session=BroadcastSession(camera,localizations:()=>l10n);
     calls.clear();
   });
 
@@ -73,7 +75,7 @@ void main(){
   });
 
   test('automatic reconnection retains scoreboard and does not start a new session',() async{
-    final scenes=BroadcastScenes(camera);
+    final scenes=BroadcastScenes(camera,localizations:()=>l10n);
     await scenes.setup();
     scenes.changeGoals(home:true,delta:1);
     scenes.adjustTime(61);
@@ -95,7 +97,7 @@ void main(){
   });
 
   test('terminal failure cleans native state and manual retry keeps the overlay',() async{
-    final scenes=BroadcastScenes(camera);
+    final scenes=BroadcastScenes(camera,localizations:()=>l10n);
     await scenes.setup();
     scenes.adjustTime(42);
     scenes.changeGoals(home:false,delta:2);
@@ -256,7 +258,7 @@ void main(){
 
   test('retry events cannot extend the deadline indefinitely',() async{
     session.dispose();
-    session=BroadcastSession(camera,connectionTimeout:const Duration(milliseconds:300));
+    session=BroadcastSession(camera,localizations:()=>l10n,connectionTimeout:const Duration(milliseconds:300));
     await start();
     for(var i=0;i<2;i++){
       await Future<void>.delayed(const Duration(milliseconds:100));
@@ -270,7 +272,7 @@ void main(){
 
   test('successful connections cancel the deadline and a new outage gets its own',() async{
     session.dispose();
-    session=BroadcastSession(camera,connectionTimeout:const Duration(milliseconds:300));
+    session=BroadcastSession(camera,localizations:()=>l10n,connectionTimeout:const Duration(milliseconds:300));
     await start();
     await event('success');
     await Future<void>.delayed(const Duration(milliseconds:350));

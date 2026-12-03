@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 import 'package:flutter/material.dart';
+import 'package:app/l10n/app_localizations.dart';
 
 class BroadcastInfo extends StatelessWidget{
   const BroadcastInfo({
@@ -11,6 +12,7 @@ class BroadcastInfo extends StatelessWidget{
 
   @override
   Widget build(BuildContext context){
+    final l10n=AppLocalizations.of(context)!;
     return AspectRatio(aspectRatio:4,child:LayoutBuilder(builder:(context,constraints){
       final scale=constraints.maxWidth/720;
       final radius=BorderRadius.circular(30*scale);
@@ -35,7 +37,7 @@ class BroadcastInfo extends StatelessWidget{
           child:Padding(
             padding:EdgeInsets.symmetric(horizontal:32*scale,vertical:14*scale),
             child:Row(children:[
-              Expanded(child:_buildTeam('Local',homeGoals,scale,const [
+              Expanded(child:_buildTeam(l10n.homeTeam,homeGoals,scale,const [
                 Color(0xFFDBE9FF),Color(0xFFA18AEB),Color(0xFFA6D9CB),
               ])),
               _buildDivider(scale),
@@ -51,7 +53,7 @@ class BroadcastInfo extends StatelessWidget{
                 )),
               )),
               _buildDivider(scale),
-              Expanded(child:_buildTeam('Visitante',awayGoals,scale,const [
+              Expanded(child:_buildTeam(l10n.awayTeam,awayGoals,scale,const [
                 Color(0xFFDDF9FF),Color(0xFF8BAAD9),Color(0xFFC9EFF0),
               ])),
             ]),

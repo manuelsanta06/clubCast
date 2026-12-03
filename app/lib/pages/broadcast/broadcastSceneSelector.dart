@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 import 'package:flutter/material.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'broadcastScenes.dart';
 
 class BroadcastSceneSelector extends StatelessWidget{
@@ -16,15 +17,15 @@ class BroadcastSceneSelector extends StatelessWidget{
   final ValueChanged<BroadcastScene> onChanged;
   final Color accentColor;
 
-  static const options=[
-    (scene:BroadcastScene.preMatch,label:'Prepartido',icon:Icons.schedule),
-    (scene:BroadcastScene.match,label:'Partido',icon:Icons.sports_soccer),
-    (scene:BroadcastScene.penalty,label:'Zoom',icon:Icons.zoom_in),
-    (scene:BroadcastScene.halftime,label:'Entretiempo',icon:Icons.pause_circle_outline),
-  ];
-
   @override
   Widget build(BuildContext context){
+    final l10n=AppLocalizations.of(context)!;
+    final options=[
+      (scene:BroadcastScene.preMatch,label:l10n.scenePreMatch,icon:Icons.schedule),
+      (scene:BroadcastScene.match,label:l10n.sceneMatch,icon:Icons.sports_soccer),
+      (scene:BroadcastScene.penalty,label:l10n.sceneZoom,icon:Icons.zoom_in),
+      (scene:BroadcastScene.halftime,label:l10n.sceneHalftime,icon:Icons.pause_circle_outline),
+    ];
     return LayoutBuilder(builder:(context,constraints){
       final padding=constraints.maxHeight>=60?6.0:3.0;
       final buttonWidth=(constraints.maxWidth-padding*2)/options.length;
