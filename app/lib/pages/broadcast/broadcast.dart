@@ -4,6 +4,7 @@ import 'package:app/widgets/glintedButton.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'broadcastScenes.dart';
+import 'broadcastSceneSelector.dart';
 import 'broadcastInfo.dart';
 import 'broadcastSettings.dart';
 import 'broadcastSession.dart';
@@ -104,34 +105,11 @@ class _BroadcastPageState extends State<BroadcastPage>{
               );
             },
           ),
-          Expanded(child:SegmentedButton<BroadcastScene>(
-            showSelectedIcon:false,
-            selected:{scenes.scene},
-            segments:const[
-              ButtonSegment<BroadcastScene>(
-                value:BroadcastScene.preMatch,
-                label:Text('Prepartido'),
-              ),
-              ButtonSegment<BroadcastScene>(
-                value:BroadcastScene.match,
-                label:Text("partido")
-              ),
-              ButtonSegment<BroadcastScene>(
-                value:BroadcastScene.penalty,
-                label:Text("zoom")
-              ),
-              ButtonSegment<BroadcastScene>(
-                value:BroadcastScene.halftime,
-                label:Text('Entretiempo'),
-              ),
-            ],
-            onSelectionChanged:scenes.ready && !scenes.changing
-              ?(selection)=>scenes.changeScene(selection.first):null,
-            style:SegmentedButton.styleFrom(
-              padding:const EdgeInsets.symmetric(horizontal:8),
-              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12)),
-              side:BorderSide(color:Colors.red),
-            )
+          Expanded(child:BroadcastSceneSelector(
+            selected:scenes.scene,
+            enabled:scenes.ready&&!scenes.changing,
+            onChanged:scenes.changeScene,
+            accentColor:BroadcastColors.primary,
           )),
         ])),
         Expanded(flex:40,child:Column(spacing:6,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
