@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:rtmp_streaming/rtmp_streaming.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:app/l10n/app_localizations.dart';
 import 'package:app/widgets/glintedButton.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,7 @@ import 'broadcastSceneSelector.dart';
 import 'broadcastInfo.dart';
 import 'broadcastSettings.dart';
 import 'broadcastSession.dart';
+import 'broadcastConfirmation.dart';
 
 abstract final class BroadcastColors{
   //BG
@@ -32,7 +35,7 @@ class BroadcastPage extends StatefulWidget{
   State<BroadcastPage> createState()=>_BroadcastPageState();
 }
 
-class _BroadcastPageState extends State<BroadcastPage>{
+class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserver{
   final streamUrl='rtmp://192.168.1.25:1935';
   final streamKey='test';
 
@@ -45,12 +48,15 @@ class _BroadcastPageState extends State<BroadcastPage>{
   bool _audioMuted=false;
   bool _changingAudio=false;
   bool _settingsOpen=false;
+  bool _confirmationOpen=false,_leaving=false;
   bool _videoModesReady=false;
   List<CameraVideoMode> videoModes=const [];
   BroadcastSettings settings=const BroadcastSettings();
   bool get _settingsLocked=>_cameraController.value.isStreaming==true ||
     _cameraController.value.isRecordingVideo==true ||
     session.active || session.busy;
+  bool get _exitProtected=>session.active || session.busy || session.stopFailed ||
+    _cameraController.value.isStreaming==true;
   BroadcastState get state=>_cameraError!=null?BroadcastState.failed:
     (!_videoModesReady?BroadcastState.connecting:session.state);
   late final BroadcastSession session;
@@ -60,6 +66,8 @@ class _BroadcastPageState extends State<BroadcastPage>{
   @override
   void initState(){
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_setScreenAwake(true));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     scenes=BroadcastScenes(_cameraController);
     scenes.addListener(_onScenesChanged);
@@ -73,7 +81,10 @@ class _BroadcastPageState extends State<BroadcastPage>{
   }
   @override
   void dispose(){
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_setScreenAwake(false));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    SystemChrome.setPreferredOrientations([]);
     scenes.removeListener(_onScenesChanged);
     scenes.dispose();
     session.removeListener(_onSessionChanged);
@@ -83,9 +94,31 @@ class _BroadcastPageState extends State<BroadcastPage>{
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed){
+      unawaited(_setScreenAwake(true));
+    }else if(state==AppLifecycleState.paused || state==AppLifecycleState.hidden){
+      unawaited(_setScreenAwake(false));
+    }
+  }
+
+  Future<void> _setScreenAwake(bool enabled) async{
+    try{
+      await WakelockPlus.toggle(enable:enabled);
+    }catch(error){
+      debugPrint('Screen wakelock failed: $error');
+    }
+  }
+
+  @override
   Widget build(BuildContext context){
     final l10n=AppLocalizations.of(context)!;
-    return Scaffold(body:SafeArea(left:false,right:false,child:
+    return PopScope(
+      canPop:!_exitProtected,
+      onPopInvokedWithResult:(didPop,result){
+        if(!didPop)unawaited(_leavePage());
+      },
+      child:Scaffold(body:SafeArea(left:false,right:false,child:
       Row(spacing:5,children:[
         Expanded(flex:60,child:Column(mainAxisAlignment:MainAxisAlignment.end,children:[
           ValueListenableBuilder<CameraValue>(
@@ -203,7 +236,7 @@ class _BroadcastPageState extends State<BroadcastPage>{
           ]),
         ])),
       ])
-    ));
+    )));
   }
 
   Widget _buildInfo(){
@@ -393,11 +426,51 @@ class _BroadcastPageState extends State<BroadcastPage>{
   }
 
   Future<void> _startStreaming()async{
-    if(!_videoModesReady || !scenes.ready || scenes.changing)return;
+    if(_leaving || !_videoModesReady || !scenes.ready || scenes.changing || !session.canStart)return;
+    if(!await _confirm(BroadcastConfirmation.start))return;
+    if(!mounted || _leaving || !scenes.ready || scenes.changing || !session.canStart)return;
     await session.start(url:'$streamUrl/$streamKey',settings:settings);
   }
 
-  Future<void> _stopStreaming()=>session.stop();
+  Future<void> _stopStreaming()async{
+    if(_leaving || !_exitProtected || session.state==BroadcastState.stopping)return;
+    if(!await _confirm(BroadcastConfirmation.stop))return;
+    if(mounted && _exitProtected && session.state!=BroadcastState.stopping){
+      await session.stop();
+    }
+  }
+
+  Future<bool> _confirm(BroadcastConfirmation action) async{
+    if(_confirmationOpen || _leaving)return false;
+    _confirmationOpen=true;
+    try{
+      return await confirmBroadcast(context,action);
+    }finally{
+      _confirmationOpen=false;
+    }
+  }
+
+  Future<void> _leavePage()async{
+    if(_leaving || _confirmationOpen || session.state==BroadcastState.stopping)return;
+    if(!await _confirm(BroadcastConfirmation.leave))return;
+    if(!mounted)return;
+    _leaving=true;
+    try{
+      await session.stop();
+      if(!mounted || session.state!=BroadcastState.idle)return;
+      // Let PopScope rebuild after stopping before popping the page.
+      await WidgetsBinding.instance.endOfFrame;
+      if(!mounted)return;
+      final navigator=Navigator.of(context);
+      if(navigator.canPop()){
+        navigator.pop();
+      }else{
+        await SystemNavigator.pop();
+      }
+    }finally{
+      _leaving=false;
+    }
+  }
 
   Future<void> _retryStreaming()async{
     if(!_videoModesReady){
@@ -406,7 +479,11 @@ class _BroadcastPageState extends State<BroadcastPage>{
     }
     if(!scenes.ready)await scenes.setup();
     if(mounted && scenes.ready && !scenes.changing){
-      await session.retry(url:'$streamUrl/$streamKey',settings:settings);
+      if(session.stopFailed){
+        await _stopStreaming();
+      }else{
+        await _startStreaming();
+      }
     }
   }
 }

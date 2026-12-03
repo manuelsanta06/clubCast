@@ -2,5 +2,13 @@
   "@@locale": "es",
   "cameraUnavailable": "No se pudo abrir la cámara.",
   "startBroadcast": "Iniciar transmisión",
-  "stopBroadcast": "Detener transmisión"
+  "stopBroadcast": "Detener transmisión",
+  "cancel": "Cancelar",
+  "confirmStartBroadcastTitle": "¿Iniciar la transmisión?",
+  "confirmStartBroadcastMessage": "Se empezará a enviar video y audio.",
+  "confirmStopBroadcastTitle": "¿Detener la transmisión?",
+  "confirmStopBroadcastMessage": "Se dará por terminada la transmision.",
+  "confirmLeaveBroadcastTitle": "¿Salir de la transmisión?",
+  "confirmLeaveBroadcastMessage": "Para salir de esta pantalla se terminaraá la transmisión.",
+  "stopBroadcastAndLeave": "Detener y salir"
 }

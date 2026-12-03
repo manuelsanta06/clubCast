@@ -1,1 +1,4 @@
 cosas.md
+
+# Generated Flutter localizations
+/app/lib/l10n/app_localizations*.dart
