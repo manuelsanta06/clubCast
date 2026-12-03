@@ -10,5 +10,6 @@
   "confirmStopBroadcastMessage": "Se dará por terminada la transmision.",
   "confirmLeaveBroadcastTitle": "¿Salir de la transmisión?",
   "confirmLeaveBroadcastMessage": "Para salir de esta pantalla se terminaraá la transmisión.",
-  "stopBroadcastAndLeave": "Detener y salir"
+  "stopBroadcastAndLeave": "Detener y salir",
+  "broadcastSettingsNotSaved": "Los ajustes se aplicaron, pero no se pudieron guardar en este teléfono."
 }

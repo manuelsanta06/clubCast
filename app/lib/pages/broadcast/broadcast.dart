@@ -9,6 +9,7 @@ import 'broadcastScenes.dart';
 import 'broadcastSceneSelector.dart';
 import 'broadcastInfo.dart';
 import 'broadcastSettings.dart';
+import 'broadcastPreferences.dart';
 import 'broadcastSession.dart';
 import 'broadcastConfirmation.dart';
 
@@ -52,6 +53,7 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
   bool _videoModesReady=false;
   List<CameraVideoMode> videoModes=const [];
   BroadcastSettings settings=const BroadcastSettings();
+  final preferences=BroadcastPreferences();
   bool get _settingsLocked=>_cameraController.value.isStreaming==true ||
     _cameraController.value.isRecordingVideo==true ||
     session.active || session.busy;
@@ -272,9 +274,11 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
       }
       final modes=await availableVideoModes(rearCamera);
       if(!mounted)return;
-      final initialSettings=BroadcastSettings.forModes(modes);
+      final initialSettings=await preferences.load(modes);
+      if(!mounted)return;
       await initialSettings.apply(_cameraController,streaming:false);
       if(!mounted)return;
+      scenes.configureClock(countdown:initialSettings.countdown);
       setState((){
         videoModes=modes;
         settings=initialSettings;
@@ -403,6 +407,17 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
       setState((){
         settings=next;
       });
+    }
+    try{
+      await preferences.save(next);
+    }catch(error){
+      // Applying the camera settings succeeded; a storage error must not undo it.
+      debugPrint('Broadcast preferences save failed: $error');
+      if(mounted){
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content:Text(AppLocalizations.of(context)!.broadcastSettingsNotSaved),
+        ));
+      }
     }
   }
 
