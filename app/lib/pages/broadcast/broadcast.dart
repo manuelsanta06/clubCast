@@ -120,7 +120,7 @@ class _BroadcastPageState extends State<BroadcastPage> with WidgetsBindingObserv
       onPopInvokedWithResult:(didPop,result){
         if(!didPop)unawaited(_leavePage());
       },
-      child:Scaffold(body:SafeArea(left:false,right:false,child:
+      child:Scaffold(backgroundColor:BroadcastColors.background,body:SafeArea(left:false,right:false,child:
       Row(spacing:5,children:[
         Expanded(flex:60,child:Column(mainAxisAlignment:MainAxisAlignment.end,children:[
           ValueListenableBuilder<CameraValue>(

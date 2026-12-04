@@ -1,5 +1,14 @@
 cosas.md
 
+# Local collaboration instructions
+/AGENTS.md
+
+# Local environment and server build output
+.env
+.env.*
+!.env.example
+/server/bin/
+
 # Generated Flutter localizations
 /app/lib/l10n/app_localizations*.dart
 
