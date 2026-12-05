@@ -7,9 +7,9 @@ widgets. iOS support is not implemented; calls fail explicitly on other platform
 ## First use
 
 Import `package:rtmp_streaming/rtmp_streaming.dart`. Use `camera.overlays` after the
-controller has initialized **and CameraPreview has mounted**. For the first test,
-use a button after the preview becomes visible. Do not call overlay operations
-from `build()` or repeatedly from a camera listener.
+controller has initialized **and CameraPreview has mounted**. Run setup once
+when the native preview is ready; do not register modules from `build()` or on
+every camera-controller notification.
 
 ```dart
 await camera.overlays.add(OverlayModule(
@@ -139,7 +139,7 @@ Guardrails (retained resources, not a total process or transient-allocation cap)
 | Image decode bounds | 2048×2048 maximum |
 | Text per element | 4096 characters |
 
-## Code map and verification
+## Source map
 
 - `lib/src/overlays/`: public Dart models and command API.
 - `android/.../overlays/OverlaySpec.kt`: native validation and immutable descriptions.
@@ -148,7 +148,10 @@ Guardrails (retained resources, not a total process or transient-allocation cap)
 - `OverlayFilter.kt`: GPU composition, texture updates and resource cleanup.
 - `CameraNativeView.kt`: attachment to the active preview/stream pipeline.
 
-Run Dart tests from this package with `flutter test`. From the consuming app's
+## Local development checks
+
+These checks run on a development machine, not the deployed Go host. Run
+`flutter pub get` and `flutter test` from this package. From the consuming app's
 Android directory, run `./gradlew :rtmp_streaming:testDebugUnitTest` and, with an
 Android emulator/device connected, `./gradlew :rtmp_streaming:connectedDebugAndroidTest`.
 The latter checks actual Canvas/GLES output pixels, alpha, layering, hidden updates,

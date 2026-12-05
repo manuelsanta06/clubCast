@@ -1,80 +1,144 @@
 # clubCast app
 
-Flutter client for club accounts and phone-based sports broadcasting. Android is
-currently the primary target.
+Flutter client for account access and phone-based sports broadcasting. The account
+flow supports password registration, email verification, login, session
+restoration, and logout. Verified accounts currently reach a no-clubs screen;
+club membership and match endpoints are not implemented.
 
-## Local authentication
+The Android broadcast screen and native video overlays exist separately from the
+account flow. There is no route from the account page to broadcasting yet. The
+local overlay module API is unsupported on iOS; iOS distribution is not validated.
 
-Start PostgreSQL, Mailpit, migrations and the API following
-[`../server/README.md`](../server/README.md). From this directory:
+## Requirements and setup
+
+Use a Flutter SDK compatible with `pubspec.yaml` (Dart 3.13.4 or newer within the
+supported range), the Android SDK required by the Gradle configuration, and the
+platform build tools. Run all Flutter commands from `app/`, rather than the
+monorepo root. The local `rtmp_streaming` dependency must remain available at
+`../packages/rtmp_streaming`.
 
 ```bash
-cp .env.example .env.development
 flutter pub get
 flutter gen-l10n
-adb reverse tcp:8080 tcp:8080
-flutter run --dart-define-from-file=.env.development
 ```
 
-USB forwarding lets a physical Android phone reach the computer's loopback API
-without exposing it to the LAN. The forwarding command must be repeated after a
-reconnection if necessary. `localhost` without forwarding is the phone itself.
-The default debug URL is also `http://127.0.0.1:8080/`.
+## Release builds
 
-Open Mailpit at `http://127.0.0.1:8025` on the computer to obtain verification codes.
-The supported flow is registration, six-digit email verification, login, session
-restoration and logout. Verified users currently reach a temporary no-clubs page;
-club membership is not fetched yet. Unverified sessions stay in verification.
-Google login and password recovery await backend support.
-
-## Server configuration
-
-`API_BASE_URL` is a compile-time Dart declaration. Use an ignored `.env` or JSON
-file; no runtime dotenv package or asset is needed. API paths are relative to this
-base, which may include a deployment prefix. Credentials in URLs, queries and
-fragments are rejected. Release builds require an explicit HTTPS base URL.
+Deploy the [API](../server/docs/deployment.md) first and configure its public HTTPS
+base URL in an ignored file such as `.env.production`:
 
 ```dotenv
-API_BASE_URL=https://api.your-domain.example
+API_BASE_URL=https://api.example.net
 ```
+
+An HTTPS URL using a public IP is also accepted, provided the server presents a
+certificate trusted by the device that covers that IP. A self-signed certificate
+or plain HTTP endpoint does not satisfy release connectivity requirements.
 
 ```bash
 flutter build apk --release --dart-define-from-file=.env.production
 ```
 
-The URL is public configuration. Never put SMTP credentials, OAuth secrets or
-other server secrets in the Flutter environment. These values enter the binary.
-Changing the API URL requires a rebuild; moving hosting behind the same domain
-usually only requires a DNS update.
+The default APK output is `build/app/outputs/flutter-apk/app-release.apk`. With an
+authorized USB-connected Android device, an explicit installation command is:
 
-## Sessions and platform setup
+```bash
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
 
-Bearer tokens are stored using `flutter_secure_storage`, with a separate key per
-API base URL. Passwords and verification codes are never persisted. Startup asks
-`GET /v1/me`; a 401 clears the stored session, while connectivity or server errors
-keep it and offer retry. Logout revokes the remote session before clearing local
-storage; errors remain visible for retry. Auth requests have a 20-second deadline,
-no automatic retries and no redirects forwarding credentials.
+**Distribution status:** the Android project still uses `com.example.app` and
+signs release builds with the debug key. Configure the final application ID,
+release signing key, and versioning before distribution to end users or a store.
+`--release` selects the build mode; it does not configure production signing.
+Existing installations can only be updated with a compatible application ID,
+signing key, and version. Follow the
+[Flutter Android release guide](https://docs.flutter.dev/deployment/android).
 
-Android secure preferences and encryption metadata are excluded from both cloud
-backup and device transfer. Plain HTTP is enabled only in debug/profile manifests.
-Release API configuration always requires HTTPS. The iOS runner has the Keychain
-entitlement and uses device-only, unlocked accessibility; validate signing and
-storage on a real iPhone when iOS work begins. No camera permission is requested by
-the authentication flow.
+The Flutter application is built and distributed separately from the API. Updating
+a compatible backend does not require rebuilding the client. Changing the embedded
+base URL does require a new build.
 
-The existing broadcast page remains in `lib/pages/broadcast/` and is intentionally
-not reachable from the temporary account page. Future club/match routes must check
-server authorization before opening it.
+## API configuration
 
-## Development
+`API_BASE_URL` is a compile-time Dart declaration read with `String.fromEnvironment`.
+`--dart-define-from-file` accepts an environment or JSON file; no runtime dotenv
+package or bundled environment asset is used. Requests resolve versioned paths
+relative to the base URL, which may include a deployment prefix. URLs containing
+credentials, queries, or fragments are rejected. Release mode requires an explicit
+HTTPS URL; debug/profile default to `http://127.0.0.1:8080/`.
+
+The API URL is public configuration embedded in the binary. SMTP passwords,
+database credentials, and OAuth secrets belong exclusively to the server.
+
+## Sessions and platform configuration
+
+Bearer tokens use `flutter_secure_storage`, with separate storage keys per API base
+URL. Passwords and verification codes are not persisted. Startup checks
+`GET /v1/me`: a 401 clears the stored session, while connection/server failures
+preserve it and display a retry action. Logout revokes the remote session before
+clearing local storage; failure leaves an error for retry. Requests have a
+20-second deadline, no automatic retries, and do not follow redirects.
+
+Unverified accounts remain in the email verification flow. The no-clubs screen is
+a placeholder; it does not query or determine actual membership. Google login,
+password recovery, invitations, and club permissions are not implemented.
+
+Android excludes secure preference files and encryption metadata from cloud backup
+and device transfer. Plain HTTP is enabled only in debug/profile manifests. The
+iOS runner declares Keychain entitlements and uses unlocked, device-only storage;
+signing, storage, and the account flow require validation on iOS hardware. The
+account flow does not request camera or microphone permissions.
+
+## Local development
+
+This section is for a developer computer and an Android device, not a public host.
+Start the API, local PostgreSQL, and Mailpit using
+[the local server guide](../server/docs/local-development.md).
+
+From `app/`, create `.env.development` from `.env.example` if it does not already
+exist, retaining the local API URL:
+
+```bash
+cp .env.example .env.development
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define-from-file=.env.development
+```
+
+Run `flutter pub get` and `flutter gen-l10n` first if setup has not been completed.
+`adb reverse` forwards the phone's loopback port to the computer over USB. Without
+forwarding, the phone's `localhost` refers to the phone. Forwarding may need to be
+repeated after reconnection. If the API port changes, update both the forward and
+the URL; changing PostgreSQL's port does not change either.
+
+Use [Mailpit](http://127.0.0.1:8025) on the computer for local verification codes.
+Test registration, verification, app restart/session restoration, logout, and login.
+Local captured mail is not delivered to an external inbox. Database cleanup is
+covered by the [local server guide](../server/docs/local-development.md#stop-or-remove-local-data).
+
+## Development checks and source map
 
 ```bash
 flutter analyze
 flutter test
 ```
 
-Edit Spanish UI strings in `lib/l10n/app_es.arb`, then run `flutter gen-l10n`.
-Generated localizations and plugin registrants are ignored. See
-[`../MOBILE-DESIGN.md`](../MOBILE-DESIGN.md) for the access screens' design contract
-and [`../server/docs/auth.md`](../server/docs/auth.md) for the API contract.
+Tests use isolated fixtures; production credentials and live streaming destinations
+are not required. Run the plugin example's checks from its own directory after
+resolving its dependencies, not as part of a root-level Flutter analysis.
+
+| Location | Responsibility |
+|---|---|
+| `lib/api/` | Build-time configuration and HTTP client. |
+| `lib/auth/` | Accounts, verification challenges, sessions, and secure storage. |
+| `lib/pages/auth/` | Authentication navigation and pages. |
+| `lib/pages/clubs/` | Temporary authenticated account screen. |
+| `lib/pages/broadcast/` | Camera, transmission lifecycle, scoreboard, scenes, and preferences. |
+| `lib/l10n/app_es.arb` | Spanish interface strings. |
+| `lib/theme/` | Account-screen theme tokens. |
+
+Edit `app_es.arb` and run `flutter gen-l10n`; do not edit generated localization
+Dart files. Generated localizations and plugin registrants are ignored. The
+[design reference](../MOBILE-DESIGN.md),
+[authentication contract](../server/docs/auth.md), and
+[native overlay API](../packages/rtmp_streaming/OVERLAYS.md) describe the corresponding
+interfaces and behavior.

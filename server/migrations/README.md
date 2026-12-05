@@ -1,25 +1,61 @@
-# Migrations
+# Database migrations
 
 SQL migrations are embedded in the migration executable and managed by Goose.
-Load the database environment from `server/.env`, then run from `server/`:
+Build the migration and API binaries from the same revision. The API checks for
+its authentication schema at startup but never applies pending migrations.
+
+## Deployed database
+
+The migration command requires `DATABASE_URL` and optionally
+`DATABASE_MAX_CONNECTIONS`. It does not require SMTP settings or an authentication
+secret. Its database role must not be a PostgreSQL superuser and must have the
+ownership/DDL permissions required by the migrations. A minimally privileged API
+role does not automatically have those permissions.
+
+With the deployment environment loaded by the process manager, the commands are:
 
 ```bash
+/opt/clubcast/bin/migrate status
+/opt/clubcast/bin/migrate up
+```
+
+These commands do not read an environment file themselves. For the protected
+systemd environment file and service account, use the transient service command in
+[the deployment guide](../docs/deployment.md#4-apply-migrations), changing the final
+argument to `status` when needed. Apply migrations once per deployment, with a
+backup/recovery plan for schema or data changes. `up` skips migrations already
+recorded as applied. The command has a two-minute context deadline.
+
+## Local development
+
+From `server/`, load the local environment with Bash:
+
+```bash
+set -a
+source .env
+set +a
+unset POSTGRES_PASSWORD
 go run ./cmd/migrate status
 go run ./cmd/migrate up
 ```
 
-The command needs only the database configuration. It does not require SMTP or
-an authentication secret. The API never changes the schema automatically.
+Configure and start local PostgreSQL first using
+[the local development guide](../docs/local-development.md). The initialization
+script `scripts/initPostgres.sh` creates the local database and its account only
+on an empty Docker volume; it does not replace schema migrations.
+
+## Current schema and changes
 
 `00001_users.sql` creates users, sessions, email verification challenges, and
-persistent authentication rate limits. Password email addresses are unique within
-the password method. Google subjects are unique within the Google method, so the
-same email may belong to two independent accounts.
+persistent authentication rate limits. Password emails are unique within the
+password method. Google subjects are unique within the Google method, so the same
+email can belong to independent accounts. Schema support for Google does not
+provide a Google login endpoint.
 
-The migration includes its Goose down section. `go run ./cmd/migrate down` rolls
-back the latest migration and deletes its tables and data; use it only deliberately.
-After a migration has been applied to a shared environment, add another numbered
-migration rather than editing the existing one.
+After a migration has been applied to a shared environment, add a new numbered
+migration rather than editing it. Rebuild the migration executable to include the
+new SQL files.
 
-`scripts/initPostgres.sh` only creates the local database and its account on an empty
-Docker volume. That initialization step does not replace schema migrations.
+`migrate down` rolls back the latest applied migration. The initial migration's
+down section drops its tables and deletes their data. It is not a routine service
+stop, update, or automatic binary rollback command.

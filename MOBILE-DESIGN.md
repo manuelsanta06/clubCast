@@ -1,6 +1,5 @@
 ---
 version: 2
-updated: 2026-12-04
 stack: flutter
 platforms: {android: first-class, ios: best-effort, web: none}
 posture: android-first
@@ -15,7 +14,7 @@ references:
       - {type: color, observation: charcoal canvas and muted violet actions, principle: access belongs to the existing tool, application: reuse background and action family}
       - {type: hierarchy, observation: preview dominates while secondary tools stay quiet, principle: one task deserves visual priority, application: credentials and code dominate their respective steps}
     do_not_copy: landscape control density or gradients on the access screens
-  - source: Material 3 text fields and navigation (inferred category reference)
+  - source: Material 3 text fields and navigation
     principles:
       - {type: interaction, observation: persistent labels and visible validation, principle: explain the current input without hiding its name, application: all credentials fields}
       - {type: navigation, observation: back follows the task stack, principle: system back and visible back agree, application: registration and verification pages}
@@ -45,7 +44,6 @@ colors-dark:
   on-accent: '#23163D'
   outline: '#41495E'
   danger: '#FFB4AB'
-colors: dark only; light is intentionally inaccessible
 type:
   ui-family: system
   display-family: none
@@ -63,219 +61,81 @@ icons: {family: material, weight: regular}
 motion: {durations: {base: 200}, reduced-motion: native}
 ---
 
-# clubCast access design
+# Mobile interface reference
 
-## App Read
+This document describes the account interface implemented by `app/lib/theme/`
+and `app/lib/pages/auth/`. Existing broadcast controls use separate components
+and tokens under `app/lib/pages/broadcast/`. It is a source reference, not an
+installation or deployment procedure.
 
-Sports broadcasting utility for club volunteers, often parents, using a phone at
-an event. Spanish UI, dark only. Android first; iOS mechanics prepared but not
-verified on a device. Brand logo is a replaceable placeholder. No new product
-assumptions are needed for this slice.
+## Composition and components
 
-## Direction: Broadcast booth
+Account pages use a leading text axis, an open canvas, and a content column capped
+at 440 logical pixels. A small camera-frame mark and the localized clubCast name
+appear on login. Registration and verification use native back controls. The
+no-clubs page centers its membership message and places logout at the bottom
+leading corner.
 
-Chosen by the user on 2026-12-04. A camera frame and the existing broadcast palette
-connect access to the tool. Open space, a strong leading headline, readable labels
-and quiet native navigation make the task immediate. Expression 5 allows a small
-brand mark; motion 2 avoids distractions; density 4 keeps field targets comfortable.
+Titles, field labels, and supporting text use the theme roles listed above.
+Credential fields use tonal fills and 12-pixel corners. The OTP is a single
+pasteable numeric field with tabular digits, preserving leading zeroes. Material
+icons identify navigation, password visibility, and logout. Native route
+transitions and control feedback provide the existing interaction motion.
 
-## Visual territory and reference principles
+## Routes and session boundaries
 
-A sports broadcast booth supplies the charcoal canvas; a camera viewfinder supplies
-the login mark. The existing app, rather than an unrelated color trend, supplies
-the violet family. Material supplies visible field labels, in-place feedback and
-predictable back navigation. Reference principles influence behavior and hierarchy;
-the existing broadcast gradients and dense landscape composition are not copied.
-
-## Visual DNA
-
-Composition follows the task: leading credentials, large code input, centered
-membership message. Position, weight and space establish hierarchy before color.
-System type keeps platform text scaling; only the code uses tabular figures. There
-is no photographic hero, shadow or enclosing form card. Functional icons explain
-back, password visibility and logout. Only native transitions and pressed feedback
-animate. A code remains one pasteable field rather than six awkward focus targets.
-
-## Composition system
-
-Access pages use open canvas and a bounded 440dp column. Large screens keep the
-column readable; short and landscape screens scroll. The no-clubs page centers
-its one message and keeps logout at the bottom leading corner. Broadcast retains
-its immersive composition. No new dashboard is introduced.
-
-## Signature, chrome and copy
-
-The camera-frame placeholder beside the clubCast wordmark appears on login only.
-This is the signature, supported by the short sports-specific headline. Other
-steps have native back controls and task titles. Spanish copy uses voseo, short
-verbs, no marketing claims and no invented club information.
-
-## Deliberately not doing
-
-No glass, accent gradients, emoji, social buttons without working endpoints,
-centered forms, enclosing cards, tab bar or onboarding slides. No identical
-composition for the empty membership state and credential tasks.
-
-## Alternatives considered
-
-Material utility (sports membership desk × platform settings): workable but less
-connected to the already established broadcasting screen.
-
-## Nav Read
-
-```
-NAV READ
-platforms: Android first-class; iOS best-effort; web none
-no tabs: root session gate and a native task stack
-routes:
-  /restoring       root session check
-  /session-error   root recovery, retry only
-  /login           unauthenticated root
-  /register        native push over login
-  /verify          native push after registration, or unverified session root
-  /clubs           verified session root, temporary no-clubs state
-entry points: register from login; verify from registration or pending session
-sheets: none
-modals: none
-full-screen groups: auth; verified account
-public deep links: none in this milestone
-android back: normal pop; submitting requests temporarily prevent leaving;
-  pending-session root has explicit logout; authenticated root cannot reveal login
-max taps: registration 1; code follows submit; clubs follows successful auth
+```text
+/session                       Restoring session or displaying a retryable error.
+/login                         Unauthenticated root.
+/login -> /register -> /verify  Registration and email verification stack.
+/verify                        Root for an authenticated, unverified account.
+/clubs                         Root for a verified account; placeholder membership state.
 ```
 
-## Screen inventory
+`AuthGate` builds this stack from the session state. Successful authentication
+replaces the unauthenticated stack. Logout removes authenticated pages. System
+back follows the native stack; credential operations prevent leaving while a
+request is pending. There are no tabs, sheets, or public deep-link handlers in
+this account flow.
 
-| Screen | Purpose | Archetype | Focal point | Hierarchy | Primary action | Signature | Content strategy | Surface strategy | States (L/E/Err/P) | Keyboard plan | Permissions |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Login | Access club account | Focused task | Access headline, top | headline > credentials > enter > register | Sign in | Camera-frame wordmark | Explain club streaming in one line | Open canvas | L disabled submit / E blank fields / Err inline / P credentials | Email next, password done, autofill, scroll | None |
-| Register | Create password account | Focused task | Account title and display name | title > name and credentials > code delivery explanation > submit | Create account | None | Visible 15–128 character policy | Open canvas | L disabled / E blank / Err validation or API / P completed | Name then email then password, autofill, scroll | None |
-| Verify | Verify email | Focused task | Verification heading above code | recipient > code > confirm > resend | Verify email | None | Real recipient, deadline and cooldown | Open canvas, large input | L confirm/request / E request challenge / Err invalid or expired with restart / P code | Numeric pasteable OTP, visible submit, scroll | None |
-| Clubs | Explain absent memberships | Centered single message | No clubs title | message > invitation explanation > signed-in identity | None; quiet logout bottom-leading | None | Provisional membership state; no fabricated clubs | Open canvas | L logout / E no clubs / Err logout inline / P verified identity | None, safe-area footer | None |
-| Session | Restore authenticated identity | Centered single message | Restoring label or retry explanation | status > recovery | Retry on error | None | Keep credentials on network failure | Open canvas | L spinner / E signed-out route / Err retry / P authenticated route | None | None |
-| Broadcast (existing) | Transmit authorized match later | Immersive | Camera | preview > live controls > secondary controls | Start/stop | Existing scoreboard | Existing implementation, no route yet | Full camera | Existing states | Existing dialogs | Camera/mic only here |
+The broadcast screen is a separate immersive camera interface, not an account
+route. It cannot currently be opened from `/clubs`.
 
-Sameness check: three archetypes across six entries. Three task steps deliberately
-share an archetype because they form a single authentication task; the OTP differs
-in its anchor and field treatment. Allowed/prohibited lists confirmed unchanged.
+## Screen behavior
 
-## Flow decisions
+| Screen | Main content | Actions | Loading and errors |
+|---|---|---|---|
+| Login | Club broadcasting headline, email, password | Sign in; create account | Disable submission during requests; show field/API errors inline. |
+| Registration | Display name, email, password, password-length guidance | Create account; back | Validate required data and password length; show API errors inline. |
+| Verification | Recipient, six-digit code, expiry explanation | Verify; resend; restart when unusable; logout for an existing session | Cooldown for resend; handle wrong, expired, and exhausted codes. |
+| Account | No-clubs explanation and signed-in identity | Logout at the bottom leading corner | Preserve the page and expose retryable logout errors. |
+| Session | Progress or connection/storage error | Retry on failure | Preserve stored credentials for connection failures; clear rejected sessions. |
 
-Zero onboarding slides. Breaking delayed-sign-in because club permissions and
-server-supplied broadcast configuration are required by the agreed product model.
-Google and password recovery are absent until backend support exists. All camera
-permissions remain confined to the broadcast page. Successful verification replaces
-the entire auth stack; no success alert or celebratory animation.
+The no-clubs screen is an interim account destination; it does not fetch membership
+records. Google and password recovery actions are absent because the corresponding
+API endpoints are not implemented. Interface strings are generated from
+`app/lib/l10n/app_es.arb`.
 
-## Visual QA contract
+## Layout and accessibility
 
-One anchor, zero decorative cards, at most one filled CTA, no clipped text or
-clamped text scaling. Login signature appears only on login. Code supports paste,
-leading zeroes and OTP autofill. Fields and actions scroll above the IME; content
-uses SafeArea inside Scaffold, never fixed system-bar offsets. Native back matches
-the route inventory. The no-clubs logout sits at the bottom leading corner, clears
-the authenticated stack on success, and reports failure without false success.
+- Backgrounds extend behind system insets; controls use `SafeArea` inside the
+  Scaffold. No fixed status-bar or navigation-bar heights are assumed.
+- Credential content scrolls within the keyboard-resized body. The OTP Verify
+  button is a footer inside that body, remaining above the keyboard.
+- Inputs use email/password/name/one-time-code keyboard and autofill hints, with
+  next/done actions, outside-tap dismissal, and drag-to-dismiss scrolling.
+- Registration and code entry focus the first input. Login leaves the keyboard
+  closed until an input is selected.
+- Text follows platform scaling without a fixed maximum. Controls have at least
+  48-pixel touch targets; primary buttons have a 56-pixel minimum height.
+- Password visibility has an accessible tooltip. Errors and resend feedback use
+  live-region semantics. Headings expose heading semantics.
+- The account flow requests no camera or microphone permission.
 
-## Rule exceptions
+## Verification
 
-Breaking automatic first-field focus on login because opening the keyboard at cold
-start would obscure the brief's product identity; other task steps focus their
-first available input. Breaking the global archetype repetition limit within this
-single auth task for three required steps; their anchors and input emphasis differ.
-Breaking A1's generic-violet concern because violet is established in the existing
-broadcast controls and explicitly retained in the chosen direction.
-
-## Change log
-
-- 2026-12-04: Created schema 2; user selected Broadcast booth. Native auth stack,
-  verification, secure session restoration and temporary no-clubs state are scope.
-
-## Delivery QA (2026-12-04)
-
-Mechanical checks: `flutter build apk --debug` succeeded. The existing 62 tests
-plus three auth tests passed (65 total). The focused tests cover connection failure
-versus 401 restoration, registration/code/session/logout, and unverified session
-gating. `flutter analyze` reports only the pre-existing `glintedButton.dart`
-filename info. No phone or emulator was controlled.
-
-Navigation matches the Nav Read: `/login -> /register -> /verify`, then auth stack
-replacement by `/clubs`. Startup uses the `/session` page for restoring/error states
-rather than two separate page identities; this keeps retry in place. AuthGate's
-page removal callbacks and NavigatorPopHandler preserve normal system back.
-
-Layout mechanics evidence:
-
-- R-SA1/2: `authWidgets.dart:62`, `noClubsPage.dart:34`: SafeArea inside Scaffold,
-  background outside insets. No system-bar constants.
-- R-TT1: `appTheme.dart`: input padding, 56dp primary minimum, 48dp text/icon
-  targets; controls grow with large text.
-- R-KB1/2/7: `authWidgets.dart:62`: resized body, scrollable fields, OTP footer
-  inside the resized body. The first review moved Verify to this footer so a
-  numeric keyboard cannot hide the only submit action.
-- R-KB4/5/6: drag and explicit outside-tap keyboard dismissal; email/password
-  autofill and next/done actions; one-time-code numeric input with a visible CTA.
-- R-DL/NV: no new dialogs, sheets, tabs or toast notifications; native back
-  controls; pending submits are protected with PopScope.
-- State inventory: form loading disables actions; blank inputs remain editable;
-  field/API errors are inline; successful auth replaces routes. Restore failure
-  has retry. No-clubs is the intentional empty state; logout errors allow retry.
-
-Grep output (adapted to `app/lib`, excluding generated code where appropriate):
-
-```
-magic insets: 0
-non-native toast: 0
-unbounded scroll children: 0
-clamped text: 0
-keyboard avoidance disabled: 0
-emoji: 0
-generic copy: 0
-inline CSS hex: 0
-permission requests at launch: 0
-inline colors outside theme: 28 (all pre-existing broadcast files)
-font sizes outside theme: 7 (all pre-existing broadcast/overlay files)
-gradients: 8 (all pre-existing broadcast controls)
-UI dashes: 1 (existing scoreboard score separator, not prose)
-SafeArea wrapping Scaffold: 4 textual hits, all false positives:
-  each is Scaffold(body:SafeArea(...)), as required
-new text sizes: 12,14,16,20,32 (theme only)
-```
-
-The stack grep block and generic tells were run. Legacy broadcast styles are outside
-this access slice and were left intact. The chosen violet is explicitly justified
-by the existing app palette. No new gradient, hex outside tokens or font size
-outside tokens was introduced.
-
-Visual evidence: headless Flutter captures with Roboto and Material icons were
-inspected at 390x844 for login, registration, verification and clubs; verification
-was also captured at 320x640 with 200% text and 260px simulated IME, and 844x390
-with 200% text. No render exceptions. Captures and the temporary inspection runner
-live under `/tmp/clubcast-*`, not in the repository. Native IME, TalkBack, autofill,
-networking and secure storage still need an actual-device check. iOS signing and
-Keychain were not built on this Linux machine. A separate root-level analyzer
-invocation also scanned the fork's untouched example and found its unresolved
-example dependencies; application checks are run from `app/`.
-
-| Check | Login | Register | Verify | Clubs | Session |
-|---|---|---|---|---|---|
-| VQ1 anchor | Leading match headline | Account title | Verification heading above code | No-clubs sentence | Restore status (from code) |
-| VQ2 hierarchy | Headline > fields > action | Title > name/credentials > action | Recipient > code > action | Message > explanation > account | Status > error > retry |
-| VQ3 composition | Focused task | Focused task | Focused task | Single message | Single message |
-| VQ4 repetition | 0 cards, 1 filled CTA | 0 cards, 1 filled CTA | 0 cards, 1 filled CTA | 0 cards, 0 filled CTA | 0 cards, at most 1 filled CTA |
-| VQ5 identity | Camera mark and match copy | Club account task | Exact account recipient | Club invitation explanation | Same account restoration |
-| VQ6 domain | Transmit club matches | Reusable club access | Access to verified club account | Administrator invitation | Session before club access |
-| VQ7 signature | Present | Absent as specified | Absent as specified | Absent as specified | Absent as specified |
-| VQ8 competition | 1 headline | 1 headline | Code is the input anchor; title secondary | 1 message | 1 status |
-| VQ9 CTA | Enter after credentials | Create after policy | Verify above IME; resend quiet | Quiet logout bottom-leading | Retry only on failure |
-| VQ10 genericity | Domain mark and headline survive accent change | Shared auth grammar is deliberate | Recipient and verification task, not decoration | Product-specific club state | Quiet infrastructure state (from code) |
-
-First viewport: login identifies club broadcasting, credentials and Enter;
-registration names the account task and inputs; verification names the recipient,
-code and Verify; clubs explains membership and offers logout. At large text with
-the IME open, informational text scrolls while code and Verify remain reachable.
-
-H/I anti-slop pass: no universal card container, centered credential form, gradient,
-competing CTA, ornamental imagery or fabricated membership content. Auth steps
-share a declared archetype; camera and no-clubs compositions differ. The final
-on-device audit can use `mobile-app-studio` if that skill becomes available; it is
-not installed in the current skill catalog. No device audit is claimed here.
+Run application analysis and tests from `app/`, following
+[the app guide](app/README.md#development-checks-and-source-map). Device checks cover
+small viewports, landscape, enlarged text, native keyboard behavior, autofill,
+assistive technology, and real secure storage. Build/test output and temporary
+capture locations are not part of this interface specification.

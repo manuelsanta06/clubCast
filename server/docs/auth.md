@@ -12,7 +12,7 @@ superadministrator flag, optional disabled timestamp, and creation/update/login
 timestamps. Password hashes and Google identifiers are never returned by the API.
 Club memberships and permissions will be separate records in a later migration.
 
-Only password registration and login are implemented in this milestone. Google
+The implemented registration and login endpoints use passwords. Google
 accounts are independent, even with an identical email. No automatic linking or
 privilege inheritance occurs between the two methods. Normal registration cannot
 set `is_superadmin`, verification timestamps, or another authentication method.
@@ -45,8 +45,8 @@ The identifier is a random 32-byte value encoded with base64url without padding.
 Keep it in the client's pending registration state; it must accompany the code.
 Existing verified accounts receive the same response shape without changing their
 profile or credentials or sending a new code. A short-lived inert challenge keeps
-cooldown and attempt responses consistent with an unverified registration. Direct the user to login if they already have an
-account. Repeating an unverified registration creates a fresh challenge tied to
+cooldown and attempt responses consistent with an unverified registration.
+Clients can direct existing account holders to login. Repeating an unverified registration creates a fresh challenge tied to
 that registration's password and display name. It cannot overwrite verified credentials.
 
 HTTP 202 means the request was accepted, not that a message reached the inbox.
@@ -122,8 +122,8 @@ use existing sessions. Verification invalidates pre-verification sessions.
 
 `session_mode` defaults to `bearer`. Send `Authorization: Bearer <token>` on later
 requests. Tokens must not appear in URLs, logs, or regular preferences storage.
-Flutter integration should use platform secure storage and send credentials only
-over HTTPS outside local development.
+The Flutter client stores tokens in platform secure storage and uses HTTPS for
+release API connections. Plain HTTP is limited to local development builds.
 
 ### Browser clients
 
@@ -189,10 +189,16 @@ are stored as HMACs bound to their opaque challenge IDs, not plaintext or bare
 low-entropy hashes. Rotating that secret invalidates pending codes and changes
 rate-limit keys; session hashes are independent of that secret.
 
-## Remaining work
+## Deployment and client integration
+
+Use the [deployment guide](deployment.md) for a persistent host and public HTTPS
+endpoint. Use [local development](local-development.md) for PostgreSQL/Mailpit and
+captured verification messages. Mailpit does not deliver mail to public users.
+
+The [Flutter client](../../app/README.md) implements password registration,
+verification, login, session restoration, and logout. Unverified accounts remain
+in verification; verified accounts currently see a placeholder no-clubs page.
+Browser cookie support is provided by the API; no web frontend is included.
 
 Google sign-in, password recovery, profile editing, club memberships, and invitation
-handling are not implemented in this milestone. The native Flutter client implements
-password registration, verification, login, session restoration and logout; see
-[`app/README.md`](../../app/README.md) for local setup. A public launch also needs a real SMTP provider, HTTPS, operational monitoring, and the
-remaining account recovery flow. Use Mailpit for local verification testing.
+handling are not implemented. Deploying the API does not add these endpoints.

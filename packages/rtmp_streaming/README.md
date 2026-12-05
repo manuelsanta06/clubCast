@@ -1,7 +1,15 @@
 # rtmp_streaming
 
-This local fork includes Android overlay modules (text, images and shapes composed
-into the video). See [the overlay guide](OVERLAYS.md) and [scoreboard example](example/lib/scoreboard.dart).
+Local Flutter streaming plugin used by clubCast through a path dependency. Android
+module overlays compose text, images, and shapes into the encoded video; that
+module API is unsupported on iOS. See [the overlay guide](OVERLAYS.md) and
+[scoreboard helpers](example/lib/scoreboard.dart). Legacy single text/image overlay
+methods below are a separate API.
+
+This package runs inside the mobile application. It is not installed on the Go
+API host. For the application and server setup, see the
+[repository guide](../../README.md). The English guide describes the local fork;
+the Chinese guide and changelogs retain upstream documentation/history.
 
 Preview geometry uses **displayed** pixel dimensions: `controller.value.aspectRatio` is width / height. Listen to the controller to rebuild layout after rotation or capture-preset changes. Both native backends apply their own camera orientation (`previewQuarterTurns` is normally zero); do not manually swap `previewSize` or rotate it again. Explicit encoding sizes are preserved; an active output keeps its encoded dimensions until restarted. Start/stop/dispose operations are serialized: duplicate starts fail with `operationInProgress`, and stop/dispose wait for any outstanding native start and cleanup.
 
@@ -31,16 +39,6 @@ Pass an explicit `StreamingProtocol` (default `rtmp`). iOS WHIP/WHEP use `RTCHai
 - **Android build**: AGP **9.4.1**, Gradle **9.8.1**, Kotlin **2.4.21**, compile SDK **37.2** / Build Tools **37.0.0** / NDK **30.0.16248370**
 
 By leveraging these mature libraries, `rtmp_streaming` provides a consistent cross-platform API interface, reducing development complexity.
-
----
-
-## ❓ Why This Plugin
-- No suitable Flutter RTMP plugin exists on pub.dev.  
-- Existing plugins suffer from:  
-  - Long-term lack of maintenance.  
-  - Outdated dependencies, incompatible with the latest Flutter and platform SDKs.  
-
-Therefore, the goal of `rtmp_streaming` is to deliver a **modern, stable, and maintainable** RTMP streaming solution.
 
 ---
 
@@ -125,9 +123,6 @@ await controller.initialize(cameras.first);
 
 // Mount CameraPreview in the widget tree (Android needs AndroidView for the native camera)
 // setState(() {}); // refresh UI in a StatefulWidget
-
-// iOS: pre-attach audio to reduce start latency
-await controller.prepareForVideoStreaming();
 
 // Encoder settings after initialize, before go-live (Android caches if preview is not mounted yet)
 await controller.setAudioSettings(128 * 1024); // bps
@@ -380,9 +375,9 @@ await controller.startVideoStreaming(url);
 Since **1.0.8**, temporary audio/video mute, encoder settings, and frame rate APIs are aligned on both platforms; since **2.0.1**, Android can safely set encoder options before `CameraPreview` mounts (cached, then applied). Since **2.1.0**, Android multi-streaming / codecs / video sources ship with RootEncoder 2.8.1, and `CameraValue.isStreaming` replaces `isStreamingVideoRtmp`. **2.1.1** fixes Android front-camera reset on stream start and routes Android-only controls through CameraX / WHIP / StreamBase sessions. iOS retains playback and multitasking extras; Android retains filters, BT.709, RTT, and queue stats.
 
 
-## Android 2.2 integration and verification
+## Android integration and local checks
 
-Requires Flutter **3.44+** / Dart **3.12+**. Development checks use Flutter 3.47.7 and Java 21. This release changes Android idle preview to CameraX and uses protocol-specific RootEncoder streams. Select Camera2 for exact camera IDs, AE/WB locks and manual capture controls; CameraX selection preserves front/back facing. Codec support also depends on the device encoder and server.
+Requires Flutter **3.44+** / Dart **3.12+**. Use the toolchain required by the consuming application's Gradle configuration. This release changes Android idle preview to CameraX and uses protocol-specific RootEncoder streams. Select Camera2 for exact camera IDs, AE/WB locks and manual capture controls; CameraX selection preserves front/back facing. Codec support also depends on the device encoder and server.
 
 | Protocol | Video codecs | Audio codecs |
 | --- | --- | --- |
@@ -418,17 +413,30 @@ Screen capture requires a mounted `CameraPreview`, foreground Activity and fresh
 
 The example declares and requests Android 17 `ACCESS_LOCAL_NETWORK`; host applications targeting Android 17+ must do the same when connecting to a LAN server. App-private recording does not require external-storage permission. RTMPS/RTSPS enable TLS hostname checks, so use a certificate matching the server hostname.
 
-Validation commands:
+Local development commands (not API-host deployment steps), from the package root:
+
+```sh
+flutter pub get
+flutter analyze lib test
+flutter test
+```
+
+From `example/`, resolve the example's separate dependencies before checking it:
 
 ```sh
 flutter pub get
 flutter analyze
 flutter test
-cd example && flutter test && flutter build apk --debug
-cd android && ./gradlew :rtmp_streaming:testDebugUnitTest :rtmp_streaming:lintDebug :app:assembleDebug
+flutter build apk --debug
 ```
 
-Tests cover controller state/failure handling, snapshot overlap, event propagation, URL/codec validation and permission callbacks. Builds and lint do not establish camera output, audio/video synchronization, UVC hardware, background recovery or server interoperability. Before publishing an app, test front/back switching, preview → record → stream → stop, audio-disabled capture, screen consent/revocation, activity recreation and multi-destination failures on the target Android devices and servers. iOS compilation was not part of this Android verification.
+From `example/android/`, native checks can also be run with:
+
+```sh
+./gradlew :rtmp_streaming:testDebugUnitTest :rtmp_streaming:lintDebug
+```
+
+Tests cover controller state/failure handling, snapshot overlap, event propagation, URL/codec validation and permission callbacks. Builds and lint do not establish camera output, audio/video synchronization, UVC hardware, background recovery or server interoperability. Before publishing an app, test front/back switching, preview → record → stream → stop, audio-disabled capture, screen consent/revocation, activity recreation and multi-destination failures on the target Android devices and servers. Android checks do not validate iOS compilation or capture.
 
 Dependency sources: [RootEncoder releases](https://github.com/pedroSG94/RootEncoder/releases), [HaishinKit releases](https://github.com/HaishinKit/HaishinKit.swift/releases), [CocoaPods HaishinKit](https://cocoapods.org/pods/HaishinKit), [CocoaPods SRTHaishinKit](https://cocoapods.org/pods/SRTHaishinKit). SPM remains at HaishinKit 2.2.5; CocoaPods installation is unsupported: its final SDK releases lack the RTMP/RTC modules used here. Enable Flutter SPM.
 
@@ -504,8 +512,7 @@ interoperability, interruption recovery and media quality need real-device tests
 
 Playback example: `cd example && flutter run -t lib/playback.dart` (iOS).
 
-Validation: 24 Dart contract/state tests, 15 Android native tests, Android lint
-and APK assembly pass. The iOS app and three XCTest cases compile and link for
-arm64 simulator. XCTest execution is blocked on this machine by Xcode 27.1's
-`invalidDigitCount` simulator/SDK version parsing error; no live-server or
-physical-device result is claimed.
+Native capture, server interoperability, interruption recovery, and battery/thermal
+behavior require device-level checks. Successful unit tests or APK assembly do not
+establish those results. Resolve the example's own dependencies before running its
+checks; see [the example README](example/README.md).
