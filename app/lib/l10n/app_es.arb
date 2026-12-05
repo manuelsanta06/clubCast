@@ -106,5 +106,80 @@
   "clockElapsedDescription": "Muestra el tiempo transcurrido.",
   "settingsApplying": "Aplicando…",
   "settingsApply": "Aplicar",
-  "settingsApplyFailed": "No se pudieron aplicar los ajustes. Volvé a intentarlo."
+  "settingsApplyFailed": "No se pudieron aplicar los ajustes. Volvé a intentarlo.",
+  "authLoginTitle": "El partido empieza\ncon vos.",
+  "authLoginDescription": "Ingresá a tu cuenta para transmitir los partidos de tu club.",
+  "authLogin": "Iniciar sesión",
+  "authEmail": "Correo electrónico",
+  "authPassword": "Contraseña",
+  "authShowPassword": "Mostrar contraseña",
+  "authHidePassword": "Ocultar contraseña",
+  "authRequired": "Completá este campo.",
+  "authCreateAccount": "Crear cuenta",
+  "authRegisterTitle": "Creá tu cuenta",
+  "authRegisterDescription": "Un solo acceso para acompañar a tus clubes.",
+  "authDisplayName": "Nombre visible",
+  "authPasswordRule": "Usá entre 15 y 128 caracteres. Podés elegir una frase fácil de recordar.",
+  "authCodeDelivery": "Te vamos a enviar un código para verificar tu correo.",
+  "authVerifyTitle": "Verificá tu correo",
+  "authVerifyDescription": "Ingresá el código que enviamos a {email}. Si todavía no lo recibiste, revisá también el correo no deseado.",
+  "@authVerifyDescription": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authCode": "Código",
+  "authCodeRule": "Ingresá los 6 dígitos del código.",
+  "authCodeHint": "El código vence a los 10 minutos de haberlo solicitado. Reenviarlo no extiende ese plazo.",
+  "authVerify": "Verificar correo",
+  "authSendCode": "Enviar código",
+  "authResend": "Reenviar código",
+  "authResendCountdown": "Reenviar en {seconds} s",
+  "@authResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authCodeResent": "Solicitamos otro envío. Usá el código más reciente.",
+  "authRestartRegistration": "Volver al registro",
+  "authLogout": "Cerrar sesión",
+  "authLoggingOut": "Cerrando sesión…",
+  "authWorking": "Procesando…",
+  "authRestoring": "Comprobando tu sesión…",
+  "authRestoreFailed": "No pudimos comprobar tu sesión",
+  "authNoClubsTitle": "Todavía no tenés\nclubes asociados",
+  "authNoClubsDescription": "Cuando un administrador te invite a su club, vas a poder acceder a sus partidos desde acá.",
+  "authInvalidCredentials": "El correo o la contraseña no son correctos.",
+  "authInvalidEmail": "Ingresá un correo electrónico válido.",
+  "authInvalidName": "Ingresá un nombre de entre 1 y 100 caracteres.",
+  "authInvalidCode": "El código no es válido. Revisalo e intentá de nuevo.",
+  "authExpiredCode": "Este código venció. Volvé a solicitar la verificación para recibir uno nuevo.",
+  "authExhaustedCode": "Se agotaron los intentos. Volvé a solicitar la verificación para recibir un código nuevo.",
+  "authAlreadyVerified": "Este correo ya está verificado. Iniciá sesión con tu contraseña.",
+  "authSessionExpired": "Tu sesión venció. Volvé a iniciar sesión.",
+  "authRateLimited": "Hiciste demasiados intentos. Esperá un momento antes de volver a probar.",
+  "authRateLimitedSeconds": "Hiciste demasiados intentos. Volvé a probar en {seconds} segundos.",
+  "@authRateLimitedSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authNetworkError": "No pudimos conectarnos al servidor. Revisá tu conexión y volvé a intentarlo.",
+  "authStorageError": "No pudimos acceder al almacenamiento seguro del teléfono. Volvé a intentarlo.",
+  "authServerError": "El servidor no pudo completar la solicitud. Volvé a intentarlo en un momento.",
+  "authConfigurationError": "Esta versión de la app no tiene una dirección de servidor válida. Revisá API_BASE_URL y volvé a compilarla.",
+  "authVerifyPendingDescription": "Para acceder a tus clubes, primero verificá tu correo: {email}. Te vamos a enviar un código.",
+  "@authVerifyPendingDescription": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

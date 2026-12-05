@@ -1,33 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:app/l10n/app_localizations.dart';
-
-import 'package:app/pages/broadcast/broadcast.dart';
+import 'api/apiClient.dart';
+import 'api/appConfig.dart';
+import 'auth/authSession.dart';
+import 'auth/sessionStore.dart';
+import 'pages/auth/authGate.dart';
+import 'theme/appTheme.dart';
 
 void main(){
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MainApp());
 }
 
-class MainApp extends StatelessWidget{
+class MainApp extends StatefulWidget{
   const MainApp({super.key});
+  @override
+  State<MainApp> createState()=>_MainAppState();
+}
+
+class _MainAppState extends State<MainApp>{
+  AuthSession? session;
 
   @override
-  Widget build(BuildContext context){
-    return MaterialApp(
-      onGenerateTitle:(context)=>AppLocalizations.of(context)!.appTitle,
-      themeMode:ThemeMode.system,
-      darkTheme:ThemeData.dark().copyWith(
-        filledButtonTheme:FilledButtonThemeData(
-          style:FilledButton.styleFrom(
-            padding:EdgeInsets.zero,
-            shape:RoundedRectangleBorder(
-              borderRadius:BorderRadius.circular(20),
-            ),
-          ),
-        ),
-      ),
-      localizationsDelegates:AppLocalizations.localizationsDelegates,
-      supportedLocales:AppLocalizations.supportedLocales,
-      home:BroadcastPage()
-    );
+  void initState(){
+    super.initState();
+    try{
+      final url=AppConfig.apiUrl;
+      session=AuthSession(ApiClient(url),SessionStore(url));
+      session!.restore();
+    }on FormatException{
+      // A missing/invalid release configuration must not choose a server silently.
+    }
   }
+
+  @override
+  void dispose(){session?.dispose();super.dispose();}
+
+  @override
+  Widget build(BuildContext context)=>MaterialApp(
+    debugShowCheckedModeBanner:false,
+    onGenerateTitle:(context)=>AppLocalizations.of(context)!.appTitle,
+    themeMode:ThemeMode.dark,darkTheme:AppTheme.dark,
+    localizationsDelegates:AppLocalizations.localizationsDelegates,
+    supportedLocales:AppLocalizations.supportedLocales,
+    home:session!=null?AuthGate(session:session!):const _ConfigurationError(),
+  );
+}
+
+class _ConfigurationError extends StatelessWidget{
+  const _ConfigurationError();
+  @override
+  Widget build(BuildContext context)=>Scaffold(body:SafeArea(child:Center(
+    child:Padding(padding:const EdgeInsets.all(AppTheme.gutter),child:Text(
+      AppLocalizations.of(context)!.authConfigurationError,
+      style:AppTheme.body,textAlign:TextAlign.center,
+    )),
+  )));
 }

@@ -191,7 +191,8 @@ rate-limit keys; session hashes are independent of that secret.
 
 ## Remaining work
 
-Google sign-in, password recovery, profile editing, club memberships, invitation
-handling, and Flutter screens are not implemented in this milestone. A public
-launch also needs a real SMTP provider, HTTPS, operational monitoring, and the
+Google sign-in, password recovery, profile editing, club memberships, and invitation
+handling are not implemented in this milestone. The native Flutter client implements
+password registration, verification, login, session restoration and logout; see
+[`app/README.md`](../../app/README.md) for local setup. A public launch also needs a real SMTP provider, HTTPS, operational monitoring, and the
 remaining account recovery flow. Use Mailpit for local verification testing.
