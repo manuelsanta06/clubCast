@@ -12,8 +12,10 @@ import(
 	"time"
 
 	"github.com/manuelsanta06/clubCast/server/internal/config"
+	"github.com/manuelsanta06/clubCast/server/internal/auth"
 	"github.com/manuelsanta06/clubCast/server/internal/database"
 	"github.com/manuelsanta06/clubCast/server/internal/httpapi"
+	"github.com/manuelsanta06/clubCast/server/internal/mailer"
 )
 
 func main(){
@@ -26,6 +28,12 @@ func main(){
 
 func run()error{
 	settings,err:=config.Load()
+	if err!=nil{return err}
+	authSettings,err:=config.LoadAuth()
+	if err!=nil{return err}
+	mailSettings,err:=config.LoadSMTP()
+	if err!=nil{return err}
+	mail,err:=mailer.New(mailSettings)
 	if err!=nil{return err}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout,&slog.HandlerOptions{
 		Level:settings.LogLevel,
@@ -41,7 +49,29 @@ func run()error{
 	defer pool.Close()
 	slog.Info("postgres connected")
 
-	server:=httpapi.New(settings.HTTPAddress,pool,slog.Default())
+	startupContext,cancelStartup:=context.WithTimeout(ctx,10*time.Second)
+	service,err:=auth.New(startupContext,pool,mail,authSettings.CodeSecret,slog.Default())
+	cancelStartup()
+	if err!=nil{return err}
+	server,err:=httpapi.New(settings.HTTPAddress,pool,service,authSettings,slog.Default())
+	if err!=nil{return err}
+	cleanupContext,stopCleanup:=context.WithCancel(ctx)
+	cleanupDone:=make(chan struct{})
+	go func(){
+		defer close(cleanupDone)
+		ticker:=time.NewTicker(time.Hour)
+		defer ticker.Stop()
+		for{
+			select{
+			case <-cleanupContext.Done():return
+			case <-ticker.C:
+				cleanup,cancel:=context.WithTimeout(cleanupContext,5*time.Second)
+				service.Cleanup(cleanup)
+				cancel()
+			}
+		}
+	}()
+	defer func(){stopCleanup();<-cleanupDone}()
 	serverErrors:=make(chan error,1)
 	go func(){
 		slog.Info("http server starting","address",settings.HTTPAddress)

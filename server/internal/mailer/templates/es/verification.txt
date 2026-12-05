@@ -1,0 +1,11 @@
+{{define "subject"}}Verificá tu correo en clubCast{{end}}
+{{define "body"}}Tu código de verificación de clubCast es:
+
+{{.Code}}
+
+El código vence a los {{.Minutes}} minutos de solicitar la verificación y solo se puede usar una vez.
+Reenviarlo no extiende ese plazo.
+Ingresalo en la aplicación donde solicitaste el registro.
+
+Si no solicitaste este código, ignorá este correo. No compartas el código con nadie.
+{{end}}

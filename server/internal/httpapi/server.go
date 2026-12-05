@@ -8,10 +8,13 @@ import(
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/manuelsanta06/clubCast/server/internal/auth"
+	"github.com/manuelsanta06/clubCast/server/internal/config"
 )
 
-func New(address string,pool *pgxpool.Pool,logger *slog.Logger)*http.Server{
+func New(address string,pool *pgxpool.Pool,service *auth.Service,settings config.Auth,logger *slog.Logger)(*http.Server,error){
 	router:=http.NewServeMux()
+	(&authHandlers{service:service,settings:settings,logger:logger}).routes(router)
 	router.HandleFunc("GET /health/live",func(w http.ResponseWriter,r *http.Request){
 		writeStatus(w,http.StatusOK,"ok")
 	})
@@ -24,16 +27,18 @@ func New(address string,pool *pgxpool.Pool,logger *slog.Logger)*http.Server{
 		}
 		writeStatus(w,http.StatusOK,"ok")
 	})
+	handler,err:=browserProtection(settings,router)
+	if err!=nil{return nil,err}
 	return &http.Server{
 		Addr:address,
-		Handler:router,
+		Handler:handler,
 		ReadHeaderTimeout:5*time.Second,
 		ReadTimeout:15*time.Second,
 		WriteTimeout:30*time.Second,
 		IdleTimeout:60*time.Second,
 		MaxHeaderBytes:1<<20,
 		ErrorLog:slog.NewLogLogger(logger.Handler(),slog.LevelError),
-	}
+	},nil
 }
 
 func writeStatus(w http.ResponseWriter,status int,message string){
