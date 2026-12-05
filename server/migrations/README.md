@@ -2,7 +2,8 @@
 
 SQL migrations are embedded in the migration executable and managed by Goose.
 Build the migration and API binaries from the same revision. The API checks for
-its authentication schema at startup but never applies pending migrations.
+the required authentication and club tables at startup but never applies pending
+migrations.
 
 ## Deployed database
 
@@ -52,10 +53,17 @@ password method. Google subjects are unique within the Google method, so the sam
 email can belong to independent accounts. Schema support for Google does not
 provide a Google login endpoint.
 
+`00002_clubs.sql` creates clubs and independent administrator/broadcaster
+memberships, plus an email lookup index for account selection. Memberships restrict
+accidental deletion of referenced clubs/users. Club deactivation updates a timestamp
+and does not invoke a down migration or remove membership records.
+
 After a migration has been applied to a shared environment, add a new numbered
 migration rather than editing it. Rebuild the migration executable to include the
 new SQL files.
 
 `migrate down` rolls back the latest applied migration. The initial migration's
-down section drops its tables and deletes their data. It is not a routine service
+down section drops its tables and deletes their data. The club migration's down
+section deletes clubs and memberships. Neither is a reversible club-deactivation
+operation. Rollback is not a routine service
 stop, update, or automatic binary rollback command.

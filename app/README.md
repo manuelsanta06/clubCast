@@ -3,7 +3,8 @@
 Flutter client for account access and phone-based sports broadcasting. The account
 flow supports password registration, email verification, login, session
 restoration, and logout. Verified accounts currently reach a no-clubs screen;
-club membership and match endpoints are not implemented.
+the client does not consume the backend club endpoints yet, and match endpoints
+are not implemented.
 
 The Android broadcast screen and native video overlays exist separately from the
 account flow. There is no route from the account page to broadcasting yet. The
@@ -81,7 +82,8 @@ clearing local storage; failure leaves an error for retry. Requests have a
 
 Unverified accounts remain in the email verification flow. The no-clubs screen is
 a placeholder; it does not query or determine actual membership. Google login,
-password recovery, invitations, and club permissions are not implemented.
+password recovery, invitations, and club-management screens are not implemented.
+Backend club permissions are described in the [clubs API](../server/docs/clubs.md).
 
 Android excludes secure preference files and encryption metadata from cloud backup
 and device transfer. Plain HTTP is enabled only in debug/profile manifests. The
@@ -138,7 +140,6 @@ resolving its dependencies, not as part of a root-level Flutter analysis.
 
 Edit `app_es.arb` and run `flutter gen-l10n`; do not edit generated localization
 Dart files. Generated localizations and plugin registrants are ignored. The
-[design reference](../MOBILE-DESIGN.md),
-[authentication contract](../server/docs/auth.md), and
+[authentication contract](../server/docs/auth.md) and
 [native overlay API](../packages/rtmp_streaming/OVERLAYS.md) describe the corresponding
 interfaces and behavior.

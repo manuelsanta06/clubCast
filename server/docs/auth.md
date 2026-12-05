@@ -10,7 +10,7 @@ email text is currently Spanish and lives in `internal/mailer/templates/es/`.
 A user has an ID, display name, email, authentication method, verification state,
 superadministrator flag, optional disabled timestamp, and creation/update/login
 timestamps. Password hashes and Google identifiers are never returned by the API.
-Club memberships and permissions will be separate records in a later migration.
+Club memberships and permissions are separate records; see the [clubs API](clubs.md).
 
 The implemented registration and login endpoints use passwords. Google
 accounts are independent, even with an identical email. No automatic linking or
@@ -108,8 +108,8 @@ Login and successful verification return HTTP 200 with:
 ```
 
 Unverified accounts may log in and inspect their own profile, request verification,
-or log out. They are not eligible for future club access: those routes must require
-`email_verified=true` in addition to membership and role checks. Invalid passwords,
+or log out. Club endpoints require `email_verified=true` in addition to their membership or
+platform-role checks. Invalid passwords,
 unknown password accounts, and disabled accounts use the same `invalid_credentials`
 response. An email belonging only to a Google account does not authenticate here.
 
@@ -200,5 +200,7 @@ verification, login, session restoration, and logout. Unverified accounts remain
 in verification; verified accounts currently see a placeholder no-clubs page.
 Browser cookie support is provided by the API; no web frontend is included.
 
-Google sign-in, password recovery, profile editing, club memberships, and invitation
-handling are not implemented. Deploying the API does not add these endpoints.
+The backend [clubs API](clubs.md) exposes club records and membership permissions.
+The client does not consume those endpoints yet. Google sign-in, password recovery,
+profile editing, and invitation handling are not implemented. Deploying the API
+does not add these endpoints.

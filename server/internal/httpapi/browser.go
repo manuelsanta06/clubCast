@@ -27,7 +27,7 @@ func browserProtection(settings config.Auth,next http.Handler)(http.Handler,erro
 			w.Header().Set("Access-Control-Allow-Credentials","true")
 			w.Header().Add("Vary","Origin")
 			if r.Method==http.MethodOptions && r.Header.Get("Access-Control-Request-Method")!=""{
-				w.Header().Set("Access-Control-Allow-Methods","GET, POST, OPTIONS")
+				w.Header().Set("Access-Control-Allow-Methods","GET, POST, PUT, PATCH, DELETE, OPTIONS")
 				w.Header().Set("Access-Control-Allow-Headers","Content-Type, Authorization")
 				w.Header().Set("Access-Control-Max-Age","600")
 				w.WriteHeader(http.StatusNoContent)

@@ -74,7 +74,8 @@ the disposable environment using the cleanup procedure below.
    verification code. Mailpit captures messages without sending them externally;
    the email address does not need a real inbox for this local test.
 4. Confirm the code in the app. The authenticated account page currently displays
-   the no-clubs state because membership endpoints are not implemented.
+   the no-clubs state because the Flutter client does not consume the backend club
+   endpoints yet.
 5. Close and reopen the app to check session restoration, then log out and log in
    with the same credentials.
 
@@ -82,6 +83,15 @@ Codes expire ten minutes after their original creation. Resending replaces the
 code without extending its deadline or resetting attempts. Codes allow five
 attempts; the app provides a restart path after expiration or exhaustion. Request
 rate limits remain in the database across API restarts.
+
+## Club administration checks
+
+Promote a verified test account using the [local administrative command](administration.md#local-development),
+then log in again and use the returned Bearer token with the [clubs API](clubs.md).
+Create a club with a verified existing administrator, assign independent permissions,
+and verify that other accounts cannot read unrelated clubs or manage global roles.
+Deactivate/reactivate the club and check that its memberships remain unchanged.
+No invitation or match endpoints are required for these checks.
 
 ## Automated checks
 
@@ -92,7 +102,7 @@ go test ./...
 go vet ./...
 ```
 
-To include database-backed tests, provision a separate test database, grant a
+To include database-backed authentication and club tests, provision a separate test database, grant a
 non-superuser test role permission to own its schema, and set its connection URL
 in `TEST_DATABASE_URL`. Do not reuse the development or deployed account database.
 In a dedicated Bash terminal with the same test URL:

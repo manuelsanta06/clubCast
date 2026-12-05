@@ -2,8 +2,10 @@
 
 Reference procedure for a persistent Linux host using systemd. PostgreSQL and the
 HTTPS reverse proxy are separate services; the database may also be managed by a
-hosting provider. The API currently implements account authentication. Deploying
-it does not enable the unimplemented club, match, or YouTube endpoints.
+hosting provider. The API implements account authentication, clubs, and membership
+permissions.
+Deploying it does not enable the unimplemented invitation, team, match, or YouTube
+endpoints.
 
 The repository does not include an automated production provisioner, an API
 container image, or an installed systemd unit. Configuration blocks below are
@@ -51,19 +53,22 @@ Check out the intended revision. From its `server/` directory:
 go mod download
 go build -o bin/clubcast .
 go build -o bin/migrate ./cmd/migrate
+go build -o bin/admin ./cmd/admin
 ```
 
-The migration executable embeds that revision's SQL files. Deploy both binaries
-from the same revision. Build and run tests in development or CI with a dedicated
-test database, not against the deployed account database.
+The migration executable embeds that revision's SQL files. Deploy the API,
+migration, and administrative binaries from the same revision. Build and run tests
+in development or CI with a dedicated test database, not the deployed account
+database.
 
-For this reference layout, create `/opt/clubcast/bin` and install both binaries
+For this reference layout, create `/opt/clubcast/bin` and install the three binaries
 there. For example, from the build directory on the target host:
 
 ```bash
 sudo install -d -m 0755 /opt/clubcast/bin
 sudo install -o root -g root -m 0755 bin/clubcast /opt/clubcast/bin/clubcast
 sudo install -o root -g root -m 0755 bin/migrate /opt/clubcast/bin/migrate
+sudo install -o root -g root -m 0755 bin/admin /opt/clubcast/bin/admin
 sudo install -d -o root -g root -m 0700 /etc/clubcast
 ```
 
@@ -211,6 +216,14 @@ curl --fail https://api.example.net/health/ready
 Build Flutter with this HTTPS origin in `API_BASE_URL`, following the
 [app deployment instructions](../../app/README.md#release-builds).
 
+## Administrative access
+
+Register and verify the intended platform account, then promote it explicitly with
+[the administrative command](administration.md). There is no automatic first-user
+promotion. Existing sessions are revoked on promotion, so sign in again afterward.
+Use the [clubs API](clubs.md) to create a club and assign a verified existing account
+as its first administrator. Flutter club-management screens are not implemented.
+
 ## 7. Verify delivery and operation
 
 Use a controlled account and a real inbox to check registration, SMTP delivery,
@@ -227,7 +240,7 @@ sensitive data in database backups.
 
 ## Updates and recovery
 
-1. Build both binaries from the new revision and check migration compatibility.
+1. Build all release binaries from the new revision and check migration compatibility.
 2. Ensure a recoverable database backup exists for schema/data changes.
 3. Stop the API for this single-instance update, replace the binaries, and run
    pending migrations using step 4. This procedure has downtime.
@@ -240,7 +253,7 @@ leave the API stopped until the database state and recovery plan are understood.
 Neither database reinitialization nor `docker compose down --volumes` is an update
 step. Retain data, configuration, and backups independently of application releases.
 
-Password recovery, Google sign-in, club permissions, and match/YouTube integration
+Password recovery, Google sign-in, invitations, and team/match/YouTube integration
 are not implemented. These limitations remain after host deployment.
 
 ## References

@@ -31,8 +31,10 @@ from the API. Hosting and certificates are provisioned outside this repository.
 
 Password registration, email verification codes, login, profile retrieval,
 revocable sessions, and logout are implemented in the API and Flutter client.
-Authenticated, verified accounts reach a temporary no-clubs screen. Club,
-membership, team, invitation, match, and YouTube management endpoints do not exist.
+The backend also provides clubs, reversible deactivation, membership permissions,
+and explicit local superadmin promotion. The Flutter account page still displays
+a no-clubs placeholder and does not query these endpoints yet. Team, invitation,
+match, and YouTube management endpoints do not exist.
 Google login and password recovery are also not implemented.
 
 The Android broadcasting screen supports camera/microphone capture, RTMP/RTMPS,
@@ -45,7 +47,8 @@ and a final application ID still require configuration.
 ## Technical references
 
 - [Authentication API](server/docs/auth.md)
+- [Clubs and memberships API](server/docs/clubs.md)
+- [Administrative command](server/docs/administration.md)
 - [Database migrations](server/migrations/README.md)
 - [Streaming plugin](packages/rtmp_streaming/README.md)
 - [Native overlay API](packages/rtmp_streaming/OVERLAYS.md)
-- [Mobile interface reference](MOBILE-DESIGN.md)

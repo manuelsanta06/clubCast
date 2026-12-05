@@ -9,12 +9,15 @@ import(
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/manuelsanta06/clubCast/server/internal/auth"
+	"github.com/manuelsanta06/clubCast/server/internal/clubs"
 	"github.com/manuelsanta06/clubCast/server/internal/config"
 )
 
-func New(address string,pool *pgxpool.Pool,service *auth.Service,settings config.Auth,logger *slog.Logger)(*http.Server,error){
+func New(address string,pool *pgxpool.Pool,service *auth.Service,clubService *clubs.Service,settings config.Auth,logger *slog.Logger)(*http.Server,error){
 	router:=http.NewServeMux()
-	(&authHandlers{service:service,settings:settings,logger:logger}).routes(router)
+	accounts:=&authHandlers{service:service,settings:settings,logger:logger}
+	accounts.routes(router)
+	(&clubHandlers{auth:accounts,service:clubService}).routes(router)
 	router.HandleFunc("GET /health/live",func(w http.ResponseWriter,r *http.Request){
 		writeStatus(w,http.StatusOK,"ok")
 	})

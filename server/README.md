@@ -2,8 +2,8 @@
 
 Go HTTP API backed by PostgreSQL. Implemented features include password
 registration, email verification codes, revocable sessions, profile retrieval,
-SMTP delivery, and health checks. Club, team, match, invitation, and YouTube
-integration endpoints are not implemented.
+SMTP delivery, clubs, independent membership permissions, and health checks. Team,
+match, invitation, and YouTube integration endpoints are not implemented.
 
 ## Setup and operation
 
@@ -12,6 +12,8 @@ integration endpoints are not implemented.
 - [Local development](docs/local-development.md): isolated PostgreSQL and Mailpit
   services with Docker Compose, migrations, local account testing, and cleanup.
 - [Authentication API](docs/auth.md): request/response formats and session behavior.
+- [Clubs API](docs/clubs.md): club state, memberships, and platform permissions.
+- [Administration](docs/administration.md): explicit superadmin promotion.
 - [Migrations](migrations/README.md): schema management and rollback behavior.
 
 `compose.yaml`, `.env.example`, and `scripts/initPostgres.sh` configure local
@@ -31,11 +33,14 @@ From `server/`:
 go mod download
 go build -o bin/clubcast .
 go build -o bin/migrate ./cmd/migrate
+go build -o bin/admin ./cmd/admin
 ```
 
-The migration executable embeds the SQL files. Apply pending migrations explicitly
-before starting a release; API startup checks for the authentication schema but
-never applies migrations. `go.mod` and `go.sum` are versioned; `bin/` is ignored.
+The migration executable embeds the SQL files. The administrative executable
+provides explicit account promotion without a separate password. Apply pending
+migrations explicitly before starting a release; API startup checks for required
+authentication and club tables but never applies migrations. `go.mod` and `go.sum`
+are versioned; `bin/` is ignored.
 
 ## Structure
 
@@ -45,8 +50,11 @@ internal/config/        Environment configuration and validation.
 internal/database/      PostgreSQL pool and connection checks.
 internal/httpapi/       JSON endpoints, browser protection, and health checks.
 internal/auth/          Accounts, verification, sessions, and rate limits.
+internal/clubs/         Club records, memberships, and permission checks.
+internal/admin/         Local account promotion and session revocation.
 internal/mailer/        SMTP delivery and email templates.
 cmd/migrate/            Explicit schema migration command.
+cmd/admin/              Explicit superadmin promotion command.
 migrations/             Embedded SQL migrations.
 scripts/initPostgres.sh Local Docker database initialization.
 compose.yaml            Local PostgreSQL and Mailpit services.
@@ -102,7 +110,7 @@ go test ./...
 go vet ./...
 ```
 
-Database-backed account tests are skipped unless `TEST_DATABASE_URL` points to a
+Database-backed account and club tests are skipped unless `TEST_DATABASE_URL` points to a
 dedicated, migrated test database. The browser protection test does not require
 PostgreSQL. See [local development](docs/local-development.md#automated-checks)
 for the database-backed test workflow.

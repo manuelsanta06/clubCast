@@ -13,6 +13,7 @@ import(
 
 	"github.com/manuelsanta06/clubCast/server/internal/config"
 	"github.com/manuelsanta06/clubCast/server/internal/auth"
+	"github.com/manuelsanta06/clubCast/server/internal/clubs"
 	"github.com/manuelsanta06/clubCast/server/internal/database"
 	"github.com/manuelsanta06/clubCast/server/internal/httpapi"
 	"github.com/manuelsanta06/clubCast/server/internal/mailer"
@@ -51,9 +52,11 @@ func run()error{
 
 	startupContext,cancelStartup:=context.WithTimeout(ctx,10*time.Second)
 	service,err:=auth.New(startupContext,pool,mail,authSettings.CodeSecret,slog.Default())
+	if err!=nil{cancelStartup();return err}
+	clubService,err:=clubs.New(startupContext,pool,slog.Default())
 	cancelStartup()
 	if err!=nil{return err}
-	server,err:=httpapi.New(settings.HTTPAddress,pool,service,authSettings,slog.Default())
+	server,err:=httpapi.New(settings.HTTPAddress,pool,service,clubService,authSettings,slog.Default())
 	if err!=nil{return err}
 	cleanupContext,stopCleanup:=context.WithCancel(ctx)
 	cleanupDone:=make(chan struct{})
