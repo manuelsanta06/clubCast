@@ -263,5 +263,72 @@
   "platformMyPermissions": "Mis permisos en este club",
   "platformPageTitle": "Plataforma",
   "platformManageClubs": "Gestionar clubes",
-  "platformNoMembershipHint": "Todavía no tenés permisos asignados en un club. Podés gestionar los clubes de la plataforma y asignarte acceso desde su administración."
+  "platformNoMembershipHint": "Todavía no tenés permisos asignados en un club. Podés gestionar los clubes de la plataforma y asignarte acceso desde su administración.",
+  "invitationTitle": "Invitación al club",
+  "invitationPaste": "Pegar invitación",
+  "invitationPasteHint": "Pegá el enlace que te compartieron para conocer el club antes de aceptar.",
+  "invitationLinkLabel": "Enlace de invitación",
+  "invitationPreview": "Continuar",
+  "invitationAccept": "Aceptar invitación",
+  "invitationAcceptingAs": "Vas a incorporarte con esta cuenta:",
+  "invitationPermissionHint": "Vas a poder transmitir los partidos de este club. Tus otros permisos se conservan.",
+  "invitationChangeAccount": "Usar otra cuenta",
+  "invitationExpires": "Vence el {date}",
+  "@invitationExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationStorageWarning": "No pudimos guardar la invitación en el teléfono. Conservá el enlace para volver a abrirlo si cerrás la app.",
+  "invitationSignIn": "Tenés una invitación pendiente. Completá el acceso para aceptarla.",
+  "invitationListTitle": "Invitaciones",
+  "invitationDurationHint": "Cada enlace permite incorporar a un transmisor y vence a las 10 horas. Quien tenga el enlace puede aceptarlo.",
+  "invitationCreate": "Invitar transmisor",
+  "invitationEmpty": "Todavía no hay invitaciones",
+  "invitationLoadFailed": "No pudimos cargar las invitaciones",
+  "invitationRevokeTitle": "¿Revocar esta invitación?",
+  "invitationRevokeMessage": "El enlace dejará de funcionar. Podés crear otra invitación cuando la necesites.",
+  "invitationRevoke": "Revocar",
+  "invitationPending": "Pendiente",
+  "invitationUsed": "Aceptada",
+  "invitationRevoked": "Revocada",
+  "invitationExpired": "Vencida",
+  "invitationCreated": "Invitación creada",
+  "invitationSecretHint": "Compartí este enlace con la persona que va a transmitir. El enlace se muestra solo esta vez.",
+  "invitationCopy": "Copiar",
+  "invitationCopied": "Enlace copiado",
+  "invitationShare": "Compartir",
+  "invitationShareFailed": "No pudimos compartir o copiar el enlace. Podés seleccionarlo y copiarlo manualmente.",
+  "invitationClose": "Cerrar",
+  "invitationShareText": "Te invito a transmitir para {club} en clubCast. El enlace se puede usar una sola vez y vence a las 10 horas de crearse: {url}",
+  "@invitationShareText": {
+    "placeholders": {
+      "club": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationInvalidLink": "Pegá un enlace de invitación válido de clubCast.",
+  "invitationNotFound": "La invitación no existe o el enlace está incompleto. Pedí uno nuevo al club.",
+  "invitationAlreadyUsed": "Otra persona ya usó esta invitación o ya no concede acceso. Pedí un enlace nuevo al club.",
+  "invitationExpiredError": "Esta invitación venció. Pedí un enlace nuevo al club.",
+  "invitationRevokedError": "El club revocó esta invitación. Pedí un enlace nuevo.",
+  "invitationUnconfigured": "Las invitaciones todavía no están configuradas en el servidor.",
+  "invitationLimit": "El club llegó al límite de invitaciones pendientes. Revocá alguna antes de crear otra.",
+  "invitationClubInactive": "El club está desactivado. Por ahora no se pueden incorporar transmisores ni cambiar sus permisos.",
+  "invitationRemoveBroadcasterTitle": "¿Quitar el permiso de transmisión?",
+  "invitationRemoveBroadcasterMessage": "{name} dejará de poder transmitir para este club. Si también es administrador, conservará ese permiso.",
+  "@invitationRemoveBroadcasterMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationRemoveBroadcaster": "Quitar permiso de transmisión"
 }

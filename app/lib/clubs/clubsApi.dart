@@ -7,6 +7,37 @@ class ClubsApi{
   ClubsApi(this.session);
   final AuthSession session;
 
+  Future<ClubBatch<ClubInvitation>> invitations(String clubID,{String after=''}) async{
+    final path=Uri(path:'v1/clubs/${Uri.encodeComponent(clubID)}/invitations',
+      queryParameters:{'limit':'50',if(after.isNotEmpty)'after':after});
+    final data=await session.request('GET',path.toString());
+    return _parse(()=>ClubBatch((data['invitations'] as List).map((item)=>
+      ClubInvitation.fromJson(item as Map<String,dynamic>)).toList(),data['next_cursor'] as String));
+  }
+
+  Future<({ClubInvitation invitation,String url})> createInvitation(String clubID) async{
+    final data=await session.request('POST','v1/clubs/${Uri.encodeComponent(clubID)}/invitations',body:{});
+    return _parse(()=>(invitation:ClubInvitation.fromJson(data['invitation'] as Map<String,dynamic>),url:data['url'] as String));
+  }
+
+  Future<void> revokeInvitation(String clubID,String id) async{
+    await session.request('DELETE','v1/clubs/${Uri.encodeComponent(clubID)}/invitations/${Uri.encodeComponent(id)}');
+  }
+
+  Future<InvitationPreview> previewInvitation(String token) async{
+    final data=await session.request('POST','v1/invitations/preview',body:{'token':token});
+    return _parse(()=>InvitationPreview.fromJson(data['invitation'] as Map<String,dynamic>));
+  }
+
+  Future<Club> acceptInvitation(String token) async{
+    final data=await session.request('POST','v1/invitations/accept',body:{'token':token});
+    return _parse(()=>Club.fromJson(data['club'] as Map<String,dynamic>));
+  }
+
+  Future<void> removeBroadcaster(String clubID,String userID) async{
+    await session.request('DELETE','v1/clubs/${Uri.encodeComponent(clubID)}/broadcasters/${Uri.encodeComponent(userID)}');
+  }
+
   T _parse<T>(T Function() parse){
     try{return parse();}
     catch(_){throw const ApiFailure('server_error');}

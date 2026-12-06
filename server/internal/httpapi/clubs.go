@@ -9,11 +9,13 @@ import(
 
 	"github.com/manuelsanta06/clubCast/server/internal/auth"
 	"github.com/manuelsanta06/clubCast/server/internal/clubs"
+	"github.com/manuelsanta06/clubCast/server/internal/config"
 )
 
 type clubHandlers struct{
 	auth *authHandlers
 	service *clubs.Service
+	links config.Invitations
 }
 
 type clubAction func(http.ResponseWriter,*http.Request,auth.User)
@@ -28,6 +30,7 @@ func(h *clubHandlers) routes(router *http.ServeMux){
 	router.Handle("PUT /v1/admin/clubs/{clubID}/members/{userID}",h.authorized(true,h.setMember))
 	router.Handle("DELETE /v1/admin/clubs/{clubID}/members/{userID}",h.authorized(true,h.removeMember))
 	router.Handle("GET /v1/admin/users",h.authorized(true,h.findUsers))
+	h.invitationRoutes(router)
 }
 
 func(h *clubHandlers) authorized(global bool,next clubAction)http.Handler{
@@ -134,8 +137,9 @@ func(h *clubHandlers) fail(w http.ResponseWriter,r *http.Request,err error){
 	switch problem.Code{
 	case "unauthorized":status=http.StatusUnauthorized
 	case "forbidden","email_not_verified":status=http.StatusForbidden
-	case "club_not_found","member_not_found","user_not_found":status=http.StatusNotFound
-	case "last_club_admin","user_not_eligible":status=http.StatusConflict
+	case "club_not_found","member_not_found","user_not_found","invitation_not_found":status=http.StatusNotFound
+	case "last_club_admin","user_not_eligible","invitation_used","club_inactive","invitation_limit":status=http.StatusConflict
+	case "invitation_expired","invitation_revoked":status=http.StatusGone
 	}
 	writeError(w,status,problem.Code)
 }

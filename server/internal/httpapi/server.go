@@ -13,11 +13,14 @@ import(
 	"github.com/manuelsanta06/clubCast/server/internal/config"
 )
 
-func New(address string,pool *pgxpool.Pool,service *auth.Service,clubService *clubs.Service,settings config.Auth,logger *slog.Logger)(*http.Server,error){
+func New(address string,pool *pgxpool.Pool,service *auth.Service,clubService *clubs.Service,settings config.Auth,logger *slog.Logger,links ...config.Invitations)(*http.Server,error){
 	router:=http.NewServeMux()
 	accounts:=&authHandlers{service:service,settings:settings,logger:logger}
 	accounts.routes(router)
-	(&clubHandlers{auth:accounts,service:clubService}).routes(router)
+	invitationSettings:=config.Invitations{}
+	if len(links)>0{invitationSettings=links[0]}
+	(&clubHandlers{auth:accounts,service:clubService,links:invitationSettings}).routes(router)
+	invitationPages(router,invitationSettings)
 	router.HandleFunc("GET /health/live",func(w http.ResponseWriter,r *http.Request){
 		writeStatus(w,http.StatusOK,"ok")
 	})

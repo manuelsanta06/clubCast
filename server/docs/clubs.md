@@ -17,10 +17,10 @@ Club IDs and user IDs are UUIDs. JSON field names and error codes are English.
 - A membership must grant at least one permission. Remove the membership rather
   than setting both flags to false.
 
-Only superadministrators can create/edit clubs or assign/remove memberships through
-this API. Club administrators cannot appoint other administrators or directly add
-transmitters. Invitations and administrator-managed broadcaster operations are
-not implemented.
+Only superadministrators can create/edit clubs or directly assign arbitrary
+membership flags through this API. Club administrators cannot appoint other
+administrators or directly add users. They can create single-use invitations and
+remove broadcasting rights through the [invitation API](invitations.md).
 
 Global administration does not create club membership or broadcasting permission.
 The member club list and the platform-wide club list are separate endpoints.
@@ -35,7 +35,8 @@ than disclosing whether an unrelated club exists.
 | Read a club roster | Any club | Own clubs | Unavailable |
 | List all clubs; find accounts | Allowed | Unavailable | Unavailable |
 | Create/edit/deactivate/reactivate a club | Allowed | Unavailable | Unavailable |
-| Assign/change/remove memberships | Allowed | Unavailable | Unavailable |
+| Assign/change/remove arbitrary memberships | Allowed | Unavailable | Unavailable |
+| Invite broadcasters; remove broadcasting permission | Allowed | Own active clubs | Unavailable |
 
 ## Club state
 
@@ -144,8 +145,9 @@ The client provides a member club list, shared capability-based club view, and a
 separate superadmin interface for these operations. Self-assignment uses the same
 membership endpoint and does not bypass eligibility or last-administrator checks.
 The shared club view uses only `membership` flags, including for a superadmin.
-Global administrative inspection is kept in the platform flow. Match publishing,
-invitations, and badge management remain outside this contract.
+Global administrative inspection is kept in the platform flow. Invitations have
+a [separate contract](invitations.md). Match publishing and badge management remain
+outside this contract.
 
 ## Errors and operation limits
 

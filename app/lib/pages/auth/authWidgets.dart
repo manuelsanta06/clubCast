@@ -28,6 +28,14 @@ String authError(AppLocalizations l10n,ApiFailure error)=>switch(error.code){
   'user_not_found'=>l10n.clubAccountsNotFound,
   'choose_admin'=>l10n.clubChooseAdmin,
   'invalid_permissions'=>l10n.clubInvalidPermissions,
+  'invalid_invitation_link'=>l10n.invitationInvalidLink,
+  'invitation_not_found'=>l10n.invitationNotFound,
+  'invitation_used'=>l10n.invitationAlreadyUsed,
+  'invitation_expired'=>l10n.invitationExpiredError,
+  'invitation_revoked'=>l10n.invitationRevokedError,
+  'invitations_unconfigured'=>l10n.invitationUnconfigured,
+  'invitation_limit'=>l10n.invitationLimit,
+  'club_inactive'=>l10n.invitationClubInactive,
   _=>l10n.authServerError,
 };
 

@@ -63,7 +63,8 @@ type Update struct{
 func New(ctx context.Context,pool *pgxpool.Pool,logger *slog.Logger)(*Service,error){
 	var migrated bool
 	if err:=pool.QueryRow(ctx,`SELECT to_regclass('public.clubs') IS NOT NULL
-		AND to_regclass('public.club_memberships') IS NOT NULL`).Scan(&migrated);err!=nil{return nil,err}
+		AND to_regclass('public.club_memberships') IS NOT NULL
+		AND to_regclass('public.club_invitations') IS NOT NULL`).Scan(&migrated);err!=nil{return nil,err}
 	if !migrated{return nil,fmt.Errorf("club migrations are missing; run the migration command")}
 	return &Service{pool:pool,logger:logger},nil
 }

@@ -2,8 +2,8 @@
 
 Go HTTP API backed by PostgreSQL. Implemented features include password
 registration, email verification codes, revocable sessions, profile retrieval,
-SMTP delivery, clubs, independent membership permissions, and health checks. Team,
-match, invitation, and YouTube integration endpoints are not implemented.
+SMTP delivery, clubs, independent membership permissions, single-use broadcaster
+invitations, and health checks. Team, match and YouTube endpoints are not implemented.
 
 ## Setup and operation
 
@@ -13,6 +13,7 @@ match, invitation, and YouTube integration endpoints are not implemented.
   services with Docker Compose, migrations, local account testing, and cleanup.
 - [Authentication API](docs/auth.md): request/response formats and session behavior.
 - [Clubs API](docs/clubs.md): club state, memberships, and platform permissions.
+- [Invitations](docs/invitations.md): ten-hour links, acceptance, and domain association.
 - [Administration](docs/administration.md): explicit superadmin promotion.
 - [Migrations](migrations/README.md): schema management and rollback behavior.
 
@@ -74,6 +75,11 @@ All values are read at process startup. Restart the API after changing them.
 | `DATABASE_MAX_CONNECTIONS` | `10` | Maximum connections in each process's pool. |
 | `HTTP_ADDR` | `127.0.0.1:8080` | HTTP listen address. TLS terminates at a reverse proxy. |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARN`, or `ERROR`. |
+| `INVITATION_BASE_URL` | Empty | Public HTTPS origin for invitation links; empty disables creation. |
+| `ANDROID_APP_ID` | `com.example.app` | Android application ID for domain verification. |
+| `ANDROID_SHA256_FINGERPRINTS` | Empty | Comma-separated signing certificate SHA-256 fingerprints. |
+| `APPLE_APP_ID` | Empty | Apple team ID plus bundle ID for Universal Links. |
+| `APP_DOWNLOAD_URL` | Empty | Optional HTTPS installation page for the browser fallback. |
 | `AUTH_CODE_SECRET` | Required | Standard base64 encoding of at least 32 random bytes. Keep stable across restarts and instances. |
 | `COOKIE_SECURE` | `true` | Secure session cookies; `false` is for local HTTP development. |
 | `WEB_ORIGINS` | Empty | Comma-separated allowed browser origins, with no paths or wildcards. Native Flutter clients do not require a CORS entry. |

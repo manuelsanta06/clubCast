@@ -9,6 +9,7 @@ cosas.md
 .env.*
 !.env.example
 /server/bin/
+/app/ios/Flutter/Invitation.xcconfig
 
 # Generated Flutter localizations
 /app/lib/l10n/app_localizations*.dart

@@ -4,7 +4,7 @@ Reference procedure for a persistent Linux host using systemd. PostgreSQL and th
 HTTPS reverse proxy are separate services; the database may also be managed by a
 hosting provider. The API implements account authentication, clubs, and membership
 permissions.
-Deploying it does not enable the unimplemented invitation, team, match, or YouTube
+Deploying it does not enable the unimplemented team, match, or YouTube
 endpoints.
 
 The repository does not include an automated production provisioner, an API
@@ -86,6 +86,11 @@ DATABASE_URL=postgres://clubcast:REPLACE_WITH_URL_ENCODED_PASSWORD@db.example.ne
 DATABASE_MAX_CONNECTIONS=10
 HTTP_ADDR=127.0.0.1:8080
 LOG_LEVEL=INFO
+INVITATION_BASE_URL=https://join.example.net
+ANDROID_APP_ID=com.example.app
+ANDROID_SHA256_FINGERPRINTS=
+APPLE_APP_ID=
+APP_DOWNLOAD_URL=
 AUTH_CODE_SECRET=REPLACE_WITH_BASE64_SECRET
 COOKIE_SECURE=true
 WEB_ORIGINS=
@@ -216,6 +221,16 @@ curl --fail https://api.example.net/health/ready
 Build Flutter with this HTTPS origin in `API_BASE_URL`, following the
 [app deployment instructions](../../app/README.md#release-builds).
 
+For invitations, configure the public `INVITATION_BASE_URL` origin and serve its
+`/invite/*` and `/.well-known/*` paths through this API without authentication or
+redirects on the association files. If it differs from the API host, add that
+hostname to the HTTPS proxy too. Configure the actual app ID and signing
+certificate fingerprints; never authorize development signing keys in production.
+Disable or redact access logging of `/invite/*` paths because they contain secret
+tokens. The [invitation guide](invitations.md#configuration-and-hosting) covers
+Android/iOS association and the installation fallback. An IP-only API deployment
+does not configure verified domain links.
+
 ## Administrative access
 
 Register and verify the intended platform account, then promote it explicitly with
@@ -254,7 +269,7 @@ leave the API stopped until the database state and recovery plan are understood.
 Neither database reinitialization nor `docker compose down --volumes` is an update
 step. Retain data, configuration, and backups independently of application releases.
 
-Password recovery, Google sign-in, invitations, and team/match/YouTube integration
+Password recovery, Google sign-in, and team/match/YouTube integration
 are not implemented. These limitations remain after host deployment.
 
 ## References

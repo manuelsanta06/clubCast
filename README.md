@@ -35,8 +35,9 @@ The backend also provides clubs, reversible deactivation, membership permissions
 and explicit local superadmin promotion. Flutter lists memberships, switches club
 context, reads rosters, and provides platform administration for club records and
 permissions. The shared club view uses actual memberships; global administration
-does not grant implicit broadcasting access. Team, invitation, match, and YouTube
-management endpoints do not exist.
+does not grant implicit broadcasting access. Single-use invitations grant
+broadcasting access with ten-hour HTTPS links. Team, match and YouTube management
+endpoints do not exist.
 Google login and password recovery are also not implemented.
 
 The Android broadcasting screen supports camera/microphone capture, RTMP/RTMPS,

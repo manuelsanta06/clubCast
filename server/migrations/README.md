@@ -62,6 +62,10 @@ After a migration has been applied to a shared environment, add a new numbered
 migration rather than editing it. Rebuild the migration executable to include the
 new SQL files.
 
+`00003_invitations.sql` creates hashed, expiring club invitations and acceptance
+records. It preserves existing clubs, users and memberships. The down migration
+deletes invitation records without undoing permissions already granted.
+
 `migrate down` rolls back the latest applied migration. The initial migration's
 down section drops its tables and deletes their data. The club migration's down
 section deletes clubs and memberships. Neither is a reversible club-deactivation

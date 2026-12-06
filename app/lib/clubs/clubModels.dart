@@ -54,3 +54,22 @@ class ClubBatch<T>{
   final List<T> items;
   final String nextCursor;
 }
+
+class ClubInvitation{
+  const ClubInvitation({required this.id,required this.expiresAt,required this.status});
+  final String id;
+  final DateTime expiresAt;
+  final String status;
+  factory ClubInvitation.fromJson(Map<String,dynamic> json)=>ClubInvitation(
+    id:json['id'] as String,expiresAt:DateTime.parse(json['expires_at'] as String),status:json['status'] as String);
+}
+
+class InvitationPreview{
+  const InvitationPreview({required this.clubID,required this.clubName,required this.expiresAt});
+  final String clubID;
+  final String clubName;
+  final DateTime expiresAt;
+  factory InvitationPreview.fromJson(Map<String,dynamic> json)=>InvitationPreview(
+    clubID:json['club_id'] as String,clubName:json['club_name'] as String,
+    expiresAt:DateTime.parse(json['expires_at'] as String));
+}

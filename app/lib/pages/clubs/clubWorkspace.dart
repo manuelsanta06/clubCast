@@ -7,6 +7,7 @@ import '../../auth/authSession.dart';
 import '../../clubs/clubModels.dart';
 import '../../clubs/clubsApi.dart';
 import '../../clubs/clubPreferences.dart';
+import '../../clubs/invitationLinks.dart';
 import '../../theme/appTheme.dart';
 import '../auth/authWidgets.dart';
 import '../platform/platformClubPage.dart';
@@ -15,26 +16,44 @@ import 'clubPage.dart';
 import 'clubPagedList.dart';
 import 'clubWidgets.dart';
 import 'noClubsPage.dart';
+import 'acceptInvitationPage.dart';
 
 class ClubWorkspace extends StatefulWidget{
-  const ClubWorkspace({super.key,required this.session,required this.account,this.preferences});
+  const ClubWorkspace({super.key,required this.session,required this.account,this.preferences,this.invitations});
   final AuthSession session;
   final Account account;
   final ClubPreferences? preferences;
+  final InvitationLinks? invitations;
   @override
   State<ClubWorkspace> createState()=>_ClubWorkspaceState();
 }
 
 class _ClubWorkspaceState extends State<ClubWorkspace> with WidgetsBindingObserver{
   final navigator=GlobalKey<NavigatorState>();
+  final root=GlobalKey<_OwnClubsPageState>();
   late final api=ClubsApi(widget.session);
   late final preferences=widget.preferences??ClubPreferences(widget.session.api.baseUrl,widget.account.id);
   bool platformOpen=false;
 
   @override
-  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);}
+  void initState(){super.initState();WidgetsBinding.instance.addObserver(this);widget.invitations?.addListener(joined);}
   @override
-  void dispose(){WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  void dispose(){widget.invitations?.removeListener(joined);WidgetsBinding.instance.removeObserver(this);super.dispose();}
+
+  void joined(){
+    final id=widget.invitations?.joinedClub;
+    if(id==null)return;
+    widget.invitations!.joinedClub=null;
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      if(!mounted)return;
+      clubs();
+      root.currentState?.list.currentState?.reload();
+      try{
+        final club=await api.club(id);
+        if(mounted)await root.currentState?.open(club);
+      }on ApiFailure catch(error){if(mounted && root.currentContext!=null)clubFailure(root.currentContext!,error);}
+    });
+  }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state){
     if(state==AppLifecycleState.resumed)refreshAccount();
@@ -73,17 +92,19 @@ class _ClubWorkspaceState extends State<ClubWorkspace> with WidgetsBindingObserv
     onPopWithResult:(_)=>navigator.currentState?.maybePop(),
     child:Navigator(key:navigator,onGenerateRoute:(_)=>MaterialPageRoute(
       settings:const RouteSettings(name:'/clubs'),builder:(_)=>_OwnClubsPage(
-        api:api,account:widget.account,preferences:preferences,onPlatform:platform,onClubs:clubs),
+        key:root,api:api,account:widget.account,preferences:preferences,invitations:widget.invitations,
+        onPlatform:platform,onClubs:clubs),
     )),
   );
 }
 
 class _OwnClubsPage extends StatefulWidget{
-  const _OwnClubsPage({required this.api,required this.account,required this.preferences,
-    required this.onPlatform,required this.onClubs});
+  const _OwnClubsPage({super.key,required this.api,required this.account,required this.preferences,
+    required this.onPlatform,required this.onClubs,this.invitations});
   final ClubsApi api;
   final Account account;
   final ClubPreferences preferences;
+  final InvitationLinks? invitations;
   final Future<void> Function() onPlatform;
   final VoidCallback onClubs;
   @override
@@ -110,6 +131,7 @@ class _OwnClubsPageState extends State<_OwnClubsPage> with WidgetsBindingObserve
   Future<void> initialClub(ClubBatch<Club> batch) async{
     if(initialHandled)return;
     initialHandled=true;
+    if(widget.invitations?.token!=null)return;
     final saved=await widget.preferences.read();
     if(!mounted || navigated || ModalRoute.of(context)?.isCurrent!=true)return;
     Club? selected;
@@ -158,6 +180,15 @@ class _OwnClubsPageState extends State<_OwnClubsPage> with WidgetsBindingObserve
     if(mounted)list.currentState?.reload();
   }
 
+  Future<void> pasteInvitation() async{
+    final links=widget.invitations;
+    if(links==null)return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      settings:const RouteSettings(name:'/invitation/paste'),
+      builder:(_)=>AcceptInvitationPage(api:widget.api,links:links),
+    ));
+  }
+
   Future<void> logout() async{
     if(loggingOut)return;
     setState((){loggingOut=true;logoutError=null;});
@@ -170,6 +201,8 @@ class _OwnClubsPageState extends State<_OwnClubsPage> with WidgetsBindingObserve
   Widget build(BuildContext context)=>ListenableBuilder(listenable:widget.api.session,builder:(context,_){
     final l10n=AppLocalizations.of(context)!;
     return Scaffold(appBar:AppBar(title:Text(l10n.clubMyClubs),actions:[
+      if(widget.invitations!=null)IconButton(onPressed:pasteInvitation,
+        tooltip:l10n.invitationPaste,icon:const Icon(Icons.add_link)),
       IconButton(onPressed:()=>list.currentState?.reload(),tooltip:l10n.clubRefresh,icon:const Icon(Icons.refresh)),
       if(account.isSuperadmin)IconButton(onPressed:platform,
         tooltip:l10n.platformTitle,icon:const Icon(Icons.admin_panel_settings_outlined)),

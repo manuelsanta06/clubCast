@@ -9,6 +9,7 @@ import '../platform/accountPickerPage.dart';
 import '../platform/memberEditorPage.dart';
 import 'clubPagedList.dart';
 import 'clubWidgets.dart';
+import 'invitationsPage.dart';
 
 class MembersPage extends StatefulWidget{
   const MembersPage({super.key,required this.api,required this.club,this.managing=false});
@@ -66,6 +67,19 @@ class _MembersPageState extends State<MembersPage> with WidgetsBindingObserver{
     finally{if(mounted)setState(()=>busy=false);}
   }
 
+  Future<void> removeBroadcasting(ClubMember member) async{
+    final l10n=AppLocalizations.of(context)!;
+    if(!await clubConfirm(context,l10n.invitationRemoveBroadcasterTitle,
+      l10n.invitationRemoveBroadcasterMessage(member.user.name),l10n.invitationRemoveBroadcaster)){return;}
+    if(!mounted)return;
+    setState(()=>busy=true);
+    try{
+      await widget.api.removeBroadcaster(widget.club.id,member.user.id);
+      if(mounted)list.currentState?.reload();
+    }on ApiFailure catch(error){if(mounted)clubFailure(context,error);}
+    finally{if(mounted)setState(()=>busy=false);}
+  }
+
   @override
   Widget build(BuildContext context){
     final l10n=AppLocalizations.of(context)!;
@@ -75,6 +89,13 @@ class _MembersPageState extends State<MembersPage> with WidgetsBindingObserver{
     ]),body:ClubBody(child:Column(children:[
       Padding(padding:const EdgeInsets.all(AppTheme.gutter),child:Align(alignment:Alignment.centerLeft,
         child:Text(widget.club.name,style:AppTheme.heading))),
+      if(widget.club.isActive || canEdit)Padding(padding:const EdgeInsets.symmetric(horizontal:AppTheme.gutter),
+        child:Align(alignment:Alignment.centerLeft,child:TextButton.icon(
+          onPressed:busy?null:() async{
+            await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>InvitationsPage(api:widget.api,club:widget.club)));
+            if(mounted)list.currentState?.reload();
+          },icon:const Icon(Icons.link),label:Text(l10n.invitationListTitle)),
+        )),
       if(busy)const LinearProgressIndicator(),
       Expanded(child:ClubPagedList<ClubMember>(key:list,
         fetch:(after)=>widget.api.members(widget.club.id,after:after),
@@ -84,7 +105,10 @@ class _MembersPageState extends State<MembersPage> with WidgetsBindingObserver{
           contentPadding:const EdgeInsets.symmetric(horizontal:AppTheme.gutter,vertical:8),
           title:Text(member.user.name),
           subtitle:Text('${member.user.email}\n${clubMethod(l10n,member.user.authMethod)} · ${clubRole(l10n,member.permissions)}'),
-          isThreeLine:true,trailing:canEdit?const Icon(Icons.edit_outlined):null,
+          isThreeLine:true,trailing:canEdit?const Icon(Icons.edit_outlined):
+            member.permissions.canBroadcast && widget.club.isActive?IconButton(
+              onPressed:busy?null:()=>removeBroadcasting(member),tooltip:l10n.invitationRemoveBroadcaster,
+              icon:const Icon(Icons.person_remove_outlined)):null,
           onTap:canEdit && !busy?()=>edit(member.user,member.permissions):null,
         ),
       )),

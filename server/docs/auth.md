@@ -202,5 +202,6 @@ Browser cookie support is provided by the API; no web frontend is included.
 
 The backend [clubs API](clubs.md) exposes club records and membership permissions.
 The Flutter client consumes those endpoints. Google sign-in, password recovery,
-profile editing, and invitation handling are not implemented. Deploying the API
+and profile editing are not implemented. Club invitations use the separate
+[invitation API](invitations.md). Deploying the API
 does not add these endpoints.

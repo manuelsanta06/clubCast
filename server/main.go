@@ -32,6 +32,8 @@ func run()error{
 	if err!=nil{return err}
 	authSettings,err:=config.LoadAuth()
 	if err!=nil{return err}
+	invitationSettings,err:=config.LoadInvitations()
+	if err!=nil{return err}
 	mailSettings,err:=config.LoadSMTP()
 	if err!=nil{return err}
 	mail,err:=mailer.New(mailSettings)
@@ -56,7 +58,7 @@ func run()error{
 	clubService,err:=clubs.New(startupContext,pool,slog.Default())
 	cancelStartup()
 	if err!=nil{return err}
-	server,err:=httpapi.New(settings.HTTPAddress,pool,service,clubService,authSettings,slog.Default())
+	server,err:=httpapi.New(settings.HTTPAddress,pool,service,clubService,authSettings,slog.Default(),invitationSettings)
 	if err!=nil{return err}
 	cleanupContext,stopCleanup:=context.WithCancel(ctx)
 	cleanupDone:=make(chan struct{})

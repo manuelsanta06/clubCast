@@ -2,6 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:app/l10n/app_localizations.dart';
 import '../../auth/authSession.dart';
+import '../../clubs/invitationLinks.dart';
+import '../../clubs/clubsApi.dart';
+import '../clubs/acceptInvitationPage.dart';
 import '../../theme/appTheme.dart';
 import '../clubs/clubWorkspace.dart';
 import 'authWidgets.dart';
@@ -10,8 +13,9 @@ import 'registerPage.dart';
 import 'verificationPage.dart';
 
 class AuthGate extends StatefulWidget{
-  const AuthGate({super.key,required this.session});
+  const AuthGate({super.key,required this.session,this.invitations});
   final AuthSession session;
+  final InvitationLinks? invitations;
   @override
   State<AuthGate> createState()=>_AuthGateState();
 }
@@ -26,7 +30,7 @@ class _AuthGateState extends State<AuthGate>{
   }
 
   @override
-  Widget build(BuildContext context)=>ListenableBuilder(listenable:widget.session,
+  Widget build(BuildContext context)=>ListenableBuilder(listenable:Listenable.merge([widget.session,widget.invitations]),
     builder:(context,_){
       final session=widget.session;
       if(session.account!=null)registering=false;
@@ -36,7 +40,7 @@ class _AuthGateState extends State<AuthGate>{
             child:_SessionPage(session:session))
         else if(session.account?.emailVerified==true)
           MaterialPage(key:ValueKey('clubs-${session.account!.id}'),name:'/clubs',
-            child:ClubWorkspace(session:session,account:session.account!))
+            child:ClubWorkspace(session:session,account:session.account!,invitations:widget.invitations))
         else if(session.account!=null)
           MaterialPage(key:const ValueKey('pending'),name:'/verify',
             child:VerificationPage(session:session))
@@ -51,17 +55,34 @@ class _AuthGateState extends State<AuthGate>{
               child:VerificationPage(session:session,onBack:back)),
         ],
       ];
+      final pending=widget.invitations?.token;
+      final invitationKey=ValueKey('invitation-${session.account?.id}-${widget.invitations?.generation}');
+      if(session.state==SessionState.ready && session.account?.emailVerified==true && pending!=null){
+        pages.add(MaterialPage(key:invitationKey,name:'/invitation',
+          child:AcceptInvitationPage(api:ClubsApi(session),links:widget.invitations!,token:pending)));
+      }
       return NavigatorPopHandler<Object?>(
-        enabled:session.account?.emailVerified!=true,
         onPopWithResult:(_)=>navigator.currentState!.maybePop(),
-        child:Navigator(key:navigator,pages:pages,onDidRemovePage:(page){
-          if(page.key==const ValueKey('verify') && session.account==null && session.challenge!=null){
-            session.abandonVerification();
-          }
-          if(page.key==const ValueKey('register') && registering && session.account==null){
-            setState(()=>registering=false);
-          }
-        }),
+        child:Column(children:[
+          if(pending!=null && session.account?.emailVerified!=true)Material(child:SafeArea(bottom:false,child:Padding(
+            padding:const EdgeInsets.symmetric(horizontal:AppTheme.gutter),child:Row(children:[
+              Expanded(child:Text(AppLocalizations.of(context)!.invitationSignIn,style:AppTheme.secondary)),
+              IconButton(onPressed:()=>widget.invitations?.clear(pending),
+                tooltip:AppLocalizations.of(context)!.cancel,icon:const Icon(Icons.close)),
+            ]),
+          ))),
+          Expanded(child:Navigator(key:navigator,pages:pages,onDidRemovePage:(page){
+            if(page.key==invitationKey && pending!=null && session.account?.emailVerified==true){
+              widget.invitations?.clear(pending);
+            }
+            if(page.key==const ValueKey('verify') && session.account==null && session.challenge!=null){
+              session.abandonVerification();
+            }
+            if(page.key==const ValueKey('register') && registering && session.account==null){
+              setState(()=>registering=false);
+            }
+          })),
+        ]),
       );
     },
   );

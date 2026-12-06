@@ -4,6 +4,7 @@ import 'api/apiClient.dart';
 import 'api/appConfig.dart';
 import 'auth/authSession.dart';
 import 'auth/sessionStore.dart';
+import 'clubs/invitationLinks.dart';
 import 'pages/auth/authGate.dart';
 import 'theme/appTheme.dart';
 
@@ -20,12 +21,14 @@ class MainApp extends StatefulWidget{
 
 class _MainAppState extends State<MainApp>{
   AuthSession? session;
+  InvitationLinks? invitations;
 
   @override
   void initState(){
     super.initState();
     try{
       final url=AppConfig.apiUrl;
+      invitations=InvitationLinks(url,AppConfig.invitationUrl)..start();
       session=AuthSession(ApiClient(url),SessionStore(url));
       session!.restore();
     }on FormatException{
@@ -34,7 +37,7 @@ class _MainAppState extends State<MainApp>{
   }
 
   @override
-  void dispose(){session?.dispose();super.dispose();}
+  void dispose(){invitations?.dispose();session?.dispose();super.dispose();}
 
   @override
   Widget build(BuildContext context)=>MaterialApp(
@@ -43,7 +46,7 @@ class _MainAppState extends State<MainApp>{
     themeMode:ThemeMode.dark,darkTheme:AppTheme.dark,
     localizationsDelegates:AppLocalizations.localizationsDelegates,
     supportedLocales:AppLocalizations.supportedLocales,
-    home:session!=null?AuthGate(session:session!):const _ConfigurationError(),
+    home:session!=null?AuthGate(session:session!,invitations:invitations):const _ConfigurationError(),
   );
 }
 

@@ -54,13 +54,15 @@ func clubTest(t *testing.T)*clubFixture{
 	if err!=nil{t.Fatal(err)}
 	server,err:=New("127.0.0.1:0",pool,accounts,clubService,config.Auth{
 		CookieSecure:true,WebOrigins:[]string{"https://app.example.test"},
-	},logger)
+	},logger,config.Invitations{BaseURL:"https://join.example.test",AndroidPackage:"com.example.app",
+		AndroidFingerprints:[]string{"AA:BB"},AppleAppID:"TEAMID1234.com.example.app"})
 	if err!=nil{t.Fatal(err)}
 	f:=&clubFixture{t:t,ctx:ctx,pool:pool,clubs:clubService,auth:accounts,handler:server.Handler,
 		prefix:fmt.Sprintf("club-test-%d",time.Now().UnixNano())}
 	t.Cleanup(func(){
 		cleanup,stop:=context.WithTimeout(context.Background(),5*time.Second)
 		defer stop()
+		pool.Exec(cleanup,"DELETE FROM club_invitations WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM club_memberships WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM clubs WHERE name LIKE $1",f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM users WHERE email LIKE $1",f.prefix+"%")
@@ -99,7 +101,7 @@ func(f *clubFixture) call(method string,path string,token string,body any,status
 	f.handler.ServeHTTP(w,r)
 	if w.Code!=status{f.t.Fatalf("%s %s: status %d, want %d: %s",method,path,w.Code,status,w.Body.String())}
 	data:=map[string]json.RawMessage{}
-	if w.Body.Len()>0 && w.Header().Get("Content-Type")=="application/json; charset=utf-8"{
+	if bytes.HasPrefix(bytes.TrimSpace(w.Body.Bytes()),[]byte("{")) && w.Header().Get("Content-Type")=="application/json; charset=utf-8"{
 		if err:=json.Unmarshal(w.Body.Bytes(),&data);err!=nil{f.t.Fatal(err)}
 	}
 	return data

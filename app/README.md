@@ -30,6 +30,7 @@ base URL in an ignored file such as `.env.production`:
 
 ```dotenv
 API_BASE_URL=https://api.example.net
+INVITATION_BASE_URL=https://join.example.net
 ```
 
 An HTTPS URL using a public IP is also accepted, provided the server presents a
@@ -82,7 +83,7 @@ clears the in-memory account even if deleting its stored token fails. Requests h
 a 20-second deadline, no automatic retries, and do not follow redirects.
 
 Unverified accounts remain in email verification. Google login, password recovery,
-invitations, teams, and match management are not implemented. Backend permissions
+teams, and match management are not implemented. Backend permissions
 are described in the [clubs API](../server/docs/clubs.md).
 
 Android excludes secure preference files and encryption metadata from cloud backup
@@ -124,6 +125,61 @@ Logout or a rejected API session removes the entire authenticated navigation sta
 On resume, profile and visible club data are refreshed. Network failures offer
 retry and do not masquerade as an empty membership list. No camera/microphone
 permission is requested by these screens.
+
+## Invitation links
+
+`INVITATION_BASE_URL` is the public HTTPS origin used for invitation links. Set
+the same value in the server environment and Flutter's ignored build defines
+file. It must have no path, query, credentials or fragment. The API can use a
+different host or a local address. The default `https://invitations.invalid` is
+an inert placeholder; configure a real origin for usable links.
+
+Android derives its native intent-filter host directly from Flutter's
+`--dart-define-from-file` settings during each build. Only HTTPS `/invite/*` links
+for that host are declared. `app_links` handles cold/warm delivery; Flutter's
+built-in deep-link handler is disabled to avoid duplicate routing. The public
+server must publish the association for the APK's actual application ID and
+signing certificate. Build configuration alone does not verify ownership.
+
+For iOS, generate the ignored native host settings from the same file **before**
+building on macOS, and rerun this command whenever changing environments:
+
+```bash
+dart run tool/configureLinks.dart .env.production
+flutter build ipa --dart-define-from-file=.env.production
+```
+
+The runner includes the associated-domains entitlement. Enable that capability
+for the Apple app identifier and provision signing correctly; set the matching
+Apple team/bundle ID in the server. This configuration requires validation on
+signed iOS hardware. Linux cannot perform the iOS build or verification.
+
+The server hosts a small browser fallback for users without the app. There is
+no automatic deferred link recovery after installation: reopen or paste the
+original link. See [domain association and hosting](../server/docs/invitations.md#configuration-and-hosting).
+
+The app keeps pending invitations in device-only secure storage, scoped by API
+URL, until accepted or canceled. Pasted links enter the same pending-link flow
+before contacting the API, so an expired session does not discard them. Signed-out users complete registration/login
+and verification first. The confirmation identifies the club and account; no
+membership changes occur until **Aceptar invitación** is pressed. **Usar otra
+cuenta** signs out while retaining the pending invitation. Rejected sessions
+also retain it for login. Secure storage failures keep the current in-memory
+link and display a warning.
+
+Club administrators use **Integrantes → Invitaciones** to create, share, copy or
+revoke links and the roster to remove broadcasting permission. The full URL is
+shown only when created; historical lists contain no token. Existing administrator
+rights remain unchanged. **Mis clubes → Pegar invitación** accepts manually
+entered links and works before public DNS/HTTPS association is available.
+
+For local testing, load the server `.env`, apply migrations with
+`go run ./cmd/migrate up`, restart the API and run Flutter using
+`--dart-define-from-file=.env.development`. Keep its existing local `API_BASE_URL`
+and `adb reverse` setup. `INVITATION_BASE_URL` may reference the future public
+domain; copy/paste the generated link between verified development accounts.
+Automatic opening from a messaging app requires the public domain, valid TLS and
+association files. No camera or actual broadcast is involved in these checks.
 
 ## Local development
 

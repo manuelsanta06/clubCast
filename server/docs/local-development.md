@@ -93,8 +93,9 @@ those accounts to check their club list and shared view. A superadmin can explic
 assign itself permissions through the club's own-permissions form. Verify that
 global status alone does not expose shared club administration/broadcasting actions.
 Deactivate/reactivate a club and check that memberships remain unchanged. Remove
-a membership and refresh its shared view to check access loss. No invitation or
-match endpoints are required for these checks.
+a membership and refresh its shared view to check access loss. For single-use
+invitations, follow the [invitation checks](invitations.md#flutter-behavior-and-local-checks).
+Match endpoints are not required.
 
 ## Automated checks
 
