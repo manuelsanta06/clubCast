@@ -18,6 +18,16 @@ String authError(AppLocalizations l10n,ApiFailure error)=>switch(error.code){
     l10n.authRateLimitedSeconds(error.retryAfter!):l10n.authRateLimited,
   'network_error'=>l10n.authNetworkError,
   'session_storage'=>l10n.authStorageError,
+  'forbidden'=>l10n.clubForbidden,
+  'email_not_verified'=>l10n.authVerifyTitle,
+  'club_not_found'=>l10n.clubAccessLost,
+  'member_not_found'=>l10n.clubAccessLost,
+  'invalid_club_name'=>l10n.clubNameRule,
+  'last_club_admin'=>l10n.clubLastAdmin,
+  'user_not_eligible'=>l10n.clubUserNotEligible,
+  'user_not_found'=>l10n.clubAccountsNotFound,
+  'choose_admin'=>l10n.clubChooseAdmin,
+  'invalid_permissions'=>l10n.clubInvalidPermissions,
   _=>l10n.authServerError,
 };
 

@@ -79,6 +79,8 @@ unset POSTGRES_PASSWORD
 go run ./cmd/admin promote --email=owner@example.com --auth-method=password
 ```
 
-Use the test account's actual email and log in again after promotion. The Flutter
-client currently has no superadmin interface; use the [clubs API](clubs.md) to
-check administrative operations until that client integration exists.
+Use the test account's actual email and log in again after promotion. Flutter
+exposes platform management from the club list and account menu. Create clubs,
+assign verified accounts, and manage permissions there, or use the [clubs API](clubs.md)
+directly. Global status does not create an implicit membership; self-assignment
+uses the same explicit member permission form as any other account.

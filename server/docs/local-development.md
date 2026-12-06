@@ -74,8 +74,7 @@ the disposable environment using the cleanup procedure below.
    verification code. Mailpit captures messages without sending them externally;
    the email address does not need a real inbox for this local test.
 4. Confirm the code in the app. The authenticated account page currently displays
-   the no-clubs state because the Flutter client does not consume the backend club
-   endpoints yet.
+   the no-clubs state when that account has no memberships.
 5. Close and reopen the app to check session restoration, then log out and log in
    with the same credentials.
 
@@ -87,11 +86,15 @@ rate limits remain in the database across API restarts.
 ## Club administration checks
 
 Promote a verified test account using the [local administrative command](administration.md#local-development),
-then log in again and use the returned Bearer token with the [clubs API](clubs.md).
-Create a club with a verified existing administrator, assign independent permissions,
-and verify that other accounts cannot read unrelated clubs or manage global roles.
-Deactivate/reactivate the club and check that its memberships remain unchanged.
-No invitation or match endpoints are required for these checks.
+then log in again. Open platform management from Flutter's club list/account menu,
+or use the returned Bearer token with the [clubs API](clubs.md). Create a club with
+a verified existing administrator, assign independent permissions, and switch to
+those accounts to check their club list and shared view. A superadmin can explicitly
+assign itself permissions through the club's own-permissions form. Verify that
+global status alone does not expose shared club administration/broadcasting actions.
+Deactivate/reactivate a club and check that memberships remain unchanged. Remove
+a membership and refresh its shared view to check access loss. No invitation or
+match endpoints are required for these checks.
 
 ## Automated checks
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/l10n/app_localizations.dart';
 import '../../auth/authSession.dart';
 import '../../theme/appTheme.dart';
-import '../clubs/noClubsPage.dart';
+import '../clubs/clubWorkspace.dart';
 import 'authWidgets.dart';
 import 'loginPage.dart';
 import 'registerPage.dart';
@@ -35,8 +35,8 @@ class _AuthGateState extends State<AuthGate>{
           MaterialPage(key:const ValueKey('session'),name:'/session',
             child:_SessionPage(session:session))
         else if(session.account?.emailVerified==true)
-          MaterialPage(key:const ValueKey('clubs'),name:'/clubs',
-            child:NoClubsPage(session:session,account:session.account!))
+          MaterialPage(key:ValueKey('clubs-${session.account!.id}'),name:'/clubs',
+            child:ClubWorkspace(session:session,account:session.account!))
         else if(session.account!=null)
           MaterialPage(key:const ValueKey('pending'),name:'/verify',
             child:VerificationPage(session:session))
@@ -52,6 +52,7 @@ class _AuthGateState extends State<AuthGate>{
         ],
       ];
       return NavigatorPopHandler<Object?>(
+        enabled:session.account?.emailVerified!=true,
         onPopWithResult:(_)=>navigator.currentState!.maybePop(),
         child:Navigator(key:navigator,pages:pages,onDidRemovePage:(page){
           if(page.key==const ValueKey('verify') && session.account==null && session.challenge!=null){

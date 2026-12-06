@@ -2,9 +2,9 @@
 
 Flutter client for account access and phone-based sports broadcasting. The account
 flow supports password registration, email verification, login, session
-restoration, and logout. Verified accounts currently reach a no-clubs screen;
-the client does not consume the backend club endpoints yet, and match endpoints
-are not implemented.
+restoration, and logout. Verified accounts can select their clubs and access
+club capabilities. Superadministrators have a separate platform-management flow.
+Match endpoints are not implemented.
 
 The Android broadcast screen and native video overlays exist separately from the
 account flow. There is no route from the account page to broadcasting yet. The
@@ -77,19 +77,53 @@ Bearer tokens use `flutter_secure_storage`, with separate storage keys per API b
 URL. Passwords and verification codes are not persisted. Startup checks
 `GET /v1/me`: a 401 clears the stored session, while connection/server failures
 preserve it and display a retry action. Logout revokes the remote session before
-clearing local storage; failure leaves an error for retry. Requests have a
-20-second deadline, no automatic retries, and do not follow redirects.
+clearing local storage. Connection failures allow retry; a rejected/revoked session
+clears the in-memory account even if deleting its stored token fails. Requests have
+a 20-second deadline, no automatic retries, and do not follow redirects.
 
-Unverified accounts remain in the email verification flow. The no-clubs screen is
-a placeholder; it does not query or determine actual membership. Google login,
-password recovery, invitations, and club-management screens are not implemented.
-Backend club permissions are described in the [clubs API](../server/docs/clubs.md).
+Unverified accounts remain in email verification. Google login, password recovery,
+invitations, teams, and match management are not implemented. Backend permissions
+are described in the [clubs API](../server/docs/clubs.md).
 
 Android excludes secure preference files and encryption metadata from cloud backup
 and device transfer. Plain HTTP is enabled only in debug/profile manifests. The
 iOS runner declares Keychain entitlements and uses unlocked, device-only storage;
 signing, storage, and the account flow require validation on iOS hardware. The
 account flow does not request camera or microphone permissions.
+
+## Clubs and platform management
+
+After authentication, the app requests the account's club memberships. Empty,
+loading, and failed requests are separate states. Club lists and rosters paginate
+with explicit load-more controls and support refresh. A sole club or the last
+selected membership opens automatically at startup. The last club ID is stored
+in local preferences, scoped by API URL and user ID, and validated against the
+server before reuse. Preference failures do not prevent club access.
+
+The club header opens the club list for switching. Entering or refreshing a club
+reads its current membership; old administrative controls are removed during
+reload and after permission loss. Inactive clubs display their status without
+shared operational controls. Club administrators can read the member roster.
+The match section is an interim empty state: no match list endpoint or publish
+authorization is called, and the broadcast screen is not linked from it.
+
+Superadministrators can open platform management from the club list or account
+menu. This includes creating a club with a verified existing administrator,
+renaming, reversible deactivation/reactivation, roster management, and setting or
+removing independent membership permissions. Account lookup uses an exact email;
+results show the authentication method so separate password/Google accounts can
+be distinguished. The server enforces account eligibility and last-admin rules.
+
+Global administration and club capabilities remain separate. A superadmin without
+a membership can inspect a club but does not get its shared administrative or
+broadcasting actions. The platform club page's own-permissions entry uses the same
+membership API as other users. Explicit self-assignment refreshes the shared view
+and the account's club list. There is no automatic self-enrollment.
+
+Logout or a rejected API session removes the entire authenticated navigation stack.
+On resume, profile and visible club data are refreshed. Network failures offer
+retry and do not masquerade as an empty membership list. No camera/microphone
+permission is requested by these screens.
 
 ## Local development
 
@@ -133,7 +167,9 @@ resolving its dependencies, not as part of a root-level Flutter analysis.
 | `lib/api/` | Build-time configuration and HTTP client. |
 | `lib/auth/` | Accounts, verification challenges, sessions, and secure storage. |
 | `lib/pages/auth/` | Authentication navigation and pages. |
-| `lib/pages/clubs/` | Temporary authenticated account screen. |
+| `lib/clubs/` | Club models, API calls, and remembered selection. |
+| `lib/pages/clubs/` | Club selection, shared view, rosters, and empty/error states. |
+| `lib/pages/platform/` | Superadmin club and membership management. |
 | `lib/pages/broadcast/` | Camera, transmission lifecycle, scoreboard, scenes, and preferences. |
 | `lib/l10n/app_es.arb` | Spanish interface strings. |
 | `lib/theme/` | Account-screen theme tokens. |

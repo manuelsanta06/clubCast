@@ -197,10 +197,10 @@ captured verification messages. Mailpit does not deliver mail to public users.
 
 The [Flutter client](../../app/README.md) implements password registration,
 verification, login, session restoration, and logout. Unverified accounts remain
-in verification; verified accounts currently see a placeholder no-clubs page.
+in verification; verified accounts access the club and platform-management flows.
 Browser cookie support is provided by the API; no web frontend is included.
 
 The backend [clubs API](clubs.md) exposes club records and membership permissions.
-The client does not consume those endpoints yet. Google sign-in, password recovery,
+The Flutter client consumes those endpoints. Google sign-in, password recovery,
 profile editing, and invitation handling are not implemented. Deploying the API
 does not add these endpoints.

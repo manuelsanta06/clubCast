@@ -1,16 +1,20 @@
 // ignore_for_file: file_names
 class Account{
   const Account({required this.id,required this.email,
-    required this.displayName,required this.emailVerified});
+    required this.displayName,required this.emailVerified,this.isSuperadmin=false,this.authMethod='password'});
   final String id;
   final String email;
   final String displayName;
   final bool emailVerified;
+  final bool isSuperadmin;
+  final String authMethod;
 
   factory Account.fromJson(Map<String,dynamic> json)=>Account(
     id:json['id'] as String,email:json['email'] as String,
     displayName:json['display_name'] as String,
     emailVerified:json['email_verified'] as bool,
+    isSuperadmin:json['is_superadmin'] as bool? ??false,
+    authMethod:json['auth_method'] as String? ??'password',
   );
 }
 

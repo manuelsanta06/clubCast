@@ -14,6 +14,7 @@ abstract final class AppTheme{
   static const fieldGap=16.0;
   static const sectionGap=32.0;
   static const contentWidth=440.0;
+  static const listWidth=720.0;
   static const controlRadius=12.0;
   static const title=TextStyle(fontSize:32,height:1.25,fontWeight:FontWeight.w700,
     letterSpacing:-0.6,color:text);

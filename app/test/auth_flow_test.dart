@@ -62,6 +62,9 @@ void main(){
         case '/v1/auth/verification/confirm':
           expect(jsonDecode(request.body)['code'],'001234');
           return jsonResponse({'user':user,'token':'new-token'});
+        case '/v1/clubs':
+          expect(request.headers['Authorization'],'Bearer new-token');
+          return jsonResponse({'clubs':[],'next_cursor':''});
         case '/v1/auth/logout':
           expect(request.headers['Authorization'],'Bearer new-token');
           return http.Response('',204);

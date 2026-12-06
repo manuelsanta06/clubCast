@@ -138,6 +138,15 @@ membership changes, so concurrent removals of the final two administrators canno
 both succeed. Deactivation/reactivation and membership changes use the same club
 lock. Database changes outside these operations must preserve the same invariant.
 
+## Flutter client
+
+The client provides a member club list, shared capability-based club view, and a
+separate superadmin interface for these operations. Self-assignment uses the same
+membership endpoint and does not bypass eligibility or last-administrator checks.
+The shared club view uses only `membership` flags, including for a superadmin.
+Global administrative inspection is kept in the platform flow. Match publishing,
+invitations, and badge management remain outside this contract.
+
 ## Errors and operation limits
 
 The common JSON error shape is `{"error":{"code":"..."}}`. Endpoints use a

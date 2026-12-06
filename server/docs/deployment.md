@@ -222,7 +222,8 @@ Register and verify the intended platform account, then promote it explicitly wi
 [the administrative command](administration.md). There is no automatic first-user
 promotion. Existing sessions are revoked on promotion, so sign in again afterward.
 Use the [clubs API](clubs.md) to create a club and assign a verified existing account
-as its first administrator. Flutter club-management screens are not implemented.
+as its first administrator. Flutter exposes these operations in platform
+management; the shared club view uses explicit membership permissions.
 
 ## 7. Verify delivery and operation
 

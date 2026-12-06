@@ -16,6 +16,7 @@ class AuthSession extends ChangeNotifier{
   ApiFailure? restoreError;
   String? _token;
   bool _disposed=false;
+  Future<void>? _ending;
 
   void _changed(){if(!_disposed)notifyListeners();}
 
@@ -61,7 +62,7 @@ class AuthSession extends ChangeNotifier{
   }
 
   Future<void> requestVerification() async{
-    final data=await _authorized('POST','v1/auth/verification/request');
+    final data=await request('POST','v1/auth/verification/request');
     challenge=_challenge(data,account!.email);
     _changed();
   }
@@ -99,26 +100,47 @@ class AuthSession extends ChangeNotifier{
   }
 
   Future<void> logout() async{
-    await api.request('POST','v1/auth/logout',token:_token);
-    await _clearToken();
-    _token=null;
-    account=null;
-    challenge=null;
+    final token=_token;
+    await api.request('POST','v1/auth/logout',token:token);
+    if(token!=null)await _endSession(token);
+  }
+
+  Future<void> refreshAccount() async{
+    final token=_token;
+    final data=await request('GET','v1/me');
+    if(_token!=token)return;
+    account=_account(data);
     _changed();
   }
 
-  Future<Map<String,dynamic>> _authorized(String method,String path) async{
+  Future<Map<String,dynamic>> request(String method,String path,{Map<String,Object?>? body}) async{
+    final token=_token;
+    if(token==null)throw const ApiFailure('unauthorized',status:401);
     try{
-      return await api.request(method,path,token:_token);
+      final data=await api.request(method,path,token:token,body:body);
+      if(_token!=token)throw const ApiFailure('unauthorized',status:401);
+      return data;
     }on ApiFailure catch(error){
-      if(error.status==401){
-        await _clearToken();
+      if(error.status==401 && _token==token)await _endSession(token);
+      rethrow;
+    }
+  }
+
+  Future<void> _endSession(String token){
+    if(_token!=token)return Future.value();
+    return _ending??=_discardSession(token).whenComplete(()=>_ending=null);
+  }
+
+  Future<void> _discardSession(String token) async{
+    try{await _clearToken();}
+    finally{
+      // A rejected/revoked session cannot retain privileged UI if storage fails.
+      if(_token==token){
         _token=null;
         account=null;
         challenge=null;
         _changed();
       }
-      rethrow;
     }
   }
 
@@ -133,6 +155,7 @@ class AuthSession extends ChangeNotifier{
       throw const ApiFailure('server_error');
     }
     try{
+      await _ending;
       await store.write(token);
     }catch(_){
       // Do not leave a newly issued, unremembered session active on the server.

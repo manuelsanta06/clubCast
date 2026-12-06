@@ -32,9 +32,11 @@ from the API. Hosting and certificates are provisioned outside this repository.
 Password registration, email verification codes, login, profile retrieval,
 revocable sessions, and logout are implemented in the API and Flutter client.
 The backend also provides clubs, reversible deactivation, membership permissions,
-and explicit local superadmin promotion. The Flutter account page still displays
-a no-clubs placeholder and does not query these endpoints yet. Team, invitation,
-match, and YouTube management endpoints do not exist.
+and explicit local superadmin promotion. Flutter lists memberships, switches club
+context, reads rosters, and provides platform administration for club records and
+permissions. The shared club view uses actual memberships; global administration
+does not grant implicit broadcasting access. Team, invitation, match, and YouTube
+management endpoints do not exist.
 Google login and password recovery are also not implemented.
 
 The Android broadcasting screen supports camera/microphone capture, RTMP/RTMPS,
