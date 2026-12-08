@@ -64,14 +64,19 @@ func New(ctx context.Context,pool *pgxpool.Pool,logger *slog.Logger)(*Service,er
 	var migrated bool
 	if err:=pool.QueryRow(ctx,`SELECT to_regclass('public.clubs') IS NOT NULL
 		AND to_regclass('public.club_memberships') IS NOT NULL
-		AND to_regclass('public.club_invitations') IS NOT NULL`).Scan(&migrated);err!=nil{return nil,err}
+		AND to_regclass('public.club_invitations') IS NOT NULL
+		AND to_regclass('public.teams') IS NOT NULL
+		AND to_regclass('public.club_teams') IS NOT NULL
+		AND to_regclass('public.team_badges') IS NOT NULL
+		AND to_regclass('public.matches') IS NOT NULL`).Scan(&migrated);err!=nil{return nil,err}
 	if !migrated{return nil,fmt.Errorf("club migrations are missing; run the migration command")}
 	return &Service{pool:pool,logger:logger},nil
 }
 
 func ValidID(value string)bool{
+	if len(value)!=36 || value[8]!='-' || value[13]!='-' || value[18]!='-' || value[23]!='-'{return false}
 	var id pgtype.UUID
-	return len(value)==36 && id.Scan(value)==nil
+	return id.Scan(value)==nil
 }
 
 func validName(name string)bool{

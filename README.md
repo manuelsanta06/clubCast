@@ -36,8 +36,9 @@ and explicit local superadmin promotion. Flutter lists memberships, switches clu
 context, reads rosters, and provides platform administration for club records and
 permissions. The shared club view uses actual memberships; global administration
 does not grant implicit broadcasting access. Single-use invitations grant
-broadcasting access with ten-hour HTTPS links. Team, match and YouTube management
-endpoints do not exist.
+broadcasting access with ten-hour HTTPS links. The backend provides reusable team
+catalogs, normalized badges, and editable/cancelable match drafts. Flutter does not
+consume these preparation endpoints yet. YouTube integration is not implemented.
 Google login and password recovery are also not implemented.
 
 The Android broadcasting screen supports camera/microphone capture, RTMP/RTMPS,
@@ -51,6 +52,7 @@ and a final application ID still require configuration.
 
 - [Authentication API](server/docs/auth.md)
 - [Clubs and memberships API](server/docs/clubs.md)
+- [Teams and match preparation](server/docs/preparation.md)
 - [Administrative command](server/docs/administration.md)
 - [Database migrations](server/migrations/README.md)
 - [Streaming plugin](packages/rtmp_streaming/README.md)

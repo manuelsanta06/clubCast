@@ -205,3 +205,5 @@ The Flutter client consumes those endpoints. Google sign-in, password recovery,
 and profile editing are not implemented. Club invitations use the separate
 [invitation API](invitations.md). Deploying the API
 does not add these endpoints.
+Team catalogs, badges and match drafts have a separate
+[preparation API](preparation.md), not yet integrated in the Flutter account flow.

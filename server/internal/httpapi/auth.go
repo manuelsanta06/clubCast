@@ -145,12 +145,16 @@ func(h *authHandlers) requestToken(r *http.Request)string{
 }
 
 func decode(w http.ResponseWriter,r *http.Request,target any)bool{
+	return decodeLimit(w,r,target,8192)
+}
+
+func decodeLimit(w http.ResponseWriter,r *http.Request,target any,maximum int64)bool{
 	contentType,_,err:=mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err!=nil || contentType!="application/json"{
 		writeError(w,http.StatusUnsupportedMediaType,"json_required")
 		return false
 	}
-	r.Body=http.MaxBytesReader(w,r.Body,8192)
+	r.Body=http.MaxBytesReader(w,r.Body,maximum)
 	decoder:=json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
 	if err:=decoder.Decode(target);err!=nil{
@@ -161,7 +165,10 @@ func decode(w http.ResponseWriter,r *http.Request,target any)bool{
 		return false
 	}
 	if err:=decoder.Decode(new(any));!errors.Is(err,io.EOF){
-		writeError(w,http.StatusBadRequest,"invalid_json")
+		var tooLarge *http.MaxBytesError
+		if errors.As(err,&tooLarge){writeError(w,http.StatusRequestEntityTooLarge,"request_too_large")}else{
+			writeError(w,http.StatusBadRequest,"invalid_json")
+		}
 		return false
 	}
 	return true

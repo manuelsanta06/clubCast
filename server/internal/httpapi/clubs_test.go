@@ -62,6 +62,11 @@ func clubTest(t *testing.T)*clubFixture{
 	t.Cleanup(func(){
 		cleanup,stop:=context.WithTimeout(context.Background(),5*time.Second)
 		defer stop()
+		pool.Exec(cleanup,"DELETE FROM matches WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
+		pool.Exec(cleanup,"DELETE FROM club_teams WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
+		pool.Exec(cleanup,`WITH removed AS (DELETE FROM teams WHERE created_by_club_id IN
+			(SELECT id FROM clubs WHERE name LIKE $1) RETURNING badge_id)
+			DELETE FROM team_badges b USING removed r WHERE b.id=r.badge_id`,f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM club_invitations WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM club_memberships WHERE club_id IN (SELECT id FROM clubs WHERE name LIKE $1)",f.prefix+"%")
 		pool.Exec(cleanup,"DELETE FROM clubs WHERE name LIKE $1",f.prefix+"%")

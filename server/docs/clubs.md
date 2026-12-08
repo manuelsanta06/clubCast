@@ -50,9 +50,10 @@ clubs remain readable/listed for their members and the superadmin; the disabled
 state can therefore be displayed by clients. Superadmins can still manage them.
 There is no permanent club deletion endpoint.
 
-Stored membership flags remain unchanged while inactive. Future team, match, and
-publishing operations must require an active club as well as the relevant current
-permissions; `can_broadcast=true` alone is insufficient. No transmission endpoints
+Stored membership flags remain unchanged while inactive. Team/match mutations in
+the [preparation API](preparation.md) require an active club and actual club admin
+membership, including for a superadmin. Future publishing must check active state
+and current permissions; `can_broadcast=true` alone is insufficient. No transmission endpoints
 exist in this API, and deactivation does not contact YouTube or stop native video.
 
 ## List clubs

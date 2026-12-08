@@ -4,7 +4,7 @@ Flutter client for account access and phone-based sports broadcasting. The accou
 flow supports password registration, email verification, login, session
 restoration, and logout. Verified accounts can select their clubs and access
 club capabilities. Superadministrators have a separate platform-management flow.
-Match endpoints are not implemented.
+The server's team/match preparation endpoints are not integrated in Flutter yet.
 
 The Android broadcast screen and native video overlays exist separately from the
 account flow. There is no route from the account page to broadcasting yet. The
@@ -105,8 +105,9 @@ The club header opens the club list for switching. Entering or refreshing a club
 reads its current membership; old administrative controls are removed during
 reload and after permission loss. Inactive clubs display their status without
 shared operational controls. Club administrators can read the member roster.
-The match section is an interim empty state: no match list endpoint or publish
-authorization is called, and the broadcast screen is not linked from it.
+The match section is an interim empty state: the server provides draft preparation
+endpoints, but this client does not call them yet. Publish authorization is not
+implemented and the broadcast screen is not linked from it.
 
 Superadministrators can open platform management from the club list or account
 menu. This includes creating a club with a verified existing administrator,

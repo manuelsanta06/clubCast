@@ -31,6 +31,7 @@ func(h *clubHandlers) routes(router *http.ServeMux){
 	router.Handle("DELETE /v1/admin/clubs/{clubID}/members/{userID}",h.authorized(true,h.removeMember))
 	router.Handle("GET /v1/admin/users",h.authorized(true,h.findUsers))
 	h.invitationRoutes(router)
+	h.preparationRoutes(router)
 }
 
 func(h *clubHandlers) authorized(global bool,next clubAction)http.Handler{
@@ -47,15 +48,21 @@ func(h *clubHandlers) authorized(global bool,next clubAction)http.Handler{
 }
 
 func pagination(w http.ResponseWriter,r *http.Request)(string,int,bool){
-	limit:=50
-	if value:=r.URL.Query().Get("limit");value!=""{
-		parsed,err:=strconv.Atoi(value)
-		if err!=nil || parsed<1 || parsed>100{writeError(w,http.StatusBadRequest,"invalid_page");return "",0,false}
-		limit=parsed
-	}
+	limit,ok:=pageLimit(w,r)
+	if !ok{return "",0,false}
 	after:=r.URL.Query().Get("after")
 	if after!="" && !clubs.ValidID(after){writeError(w,http.StatusBadRequest,"invalid_cursor");return "",0,false}
 	return after,limit,true
+}
+
+func pageLimit(w http.ResponseWriter,r *http.Request)(int,bool){
+	limit:=50
+	if value:=r.URL.Query().Get("limit");value!=""{
+		parsed,err:=strconv.Atoi(value)
+		if err!=nil || parsed<1 || parsed>100{writeError(w,http.StatusBadRequest,"invalid_page");return 0,false}
+		limit=parsed
+	}
+	return limit,true
 }
 
 func(h *clubHandlers) list(w http.ResponseWriter,r *http.Request,user auth.User,all bool){
@@ -137,9 +144,10 @@ func(h *clubHandlers) fail(w http.ResponseWriter,r *http.Request,err error){
 	switch problem.Code{
 	case "unauthorized":status=http.StatusUnauthorized
 	case "forbidden","email_not_verified":status=http.StatusForbidden
-	case "club_not_found","member_not_found","user_not_found","invitation_not_found":status=http.StatusNotFound
-	case "last_club_admin","user_not_eligible","invitation_used","club_inactive","invitation_limit":status=http.StatusConflict
+	case "club_not_found","member_not_found","user_not_found","invitation_not_found","team_not_found","match_not_found","badge_not_found":status=http.StatusNotFound
+	case "last_club_admin","user_not_eligible","invitation_used","club_inactive","invitation_limit","team_inactive","invalid_match_state":status=http.StatusConflict
 	case "invitation_expired","invitation_revoked":status=http.StatusGone
+	case "badge_too_large":status=http.StatusRequestEntityTooLarge
 	}
 	writeError(w,status,problem.Code)
 }

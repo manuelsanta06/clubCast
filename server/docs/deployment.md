@@ -4,7 +4,7 @@ Reference procedure for a persistent Linux host using systemd. PostgreSQL and th
 HTTPS reverse proxy are separate services; the database may also be managed by a
 hosting provider. The API implements account authentication, clubs, and membership
 permissions.
-Deploying it does not enable the unimplemented team, match, or YouTube
+Deploying it does not enable the unimplemented YouTube
 endpoints.
 
 The repository does not include an automated production provisioner, an API
@@ -269,8 +269,10 @@ leave the API stopped until the database state and recovery plan are understood.
 Neither database reinitialization nor `docker compose down --volumes` is an update
 step. Retain data, configuration, and backups independently of application releases.
 
-Password recovery, Google sign-in, and team/match/YouTube integration
-are not implemented. These limitations remain after host deployment.
+Password recovery, Google sign-in, YouTube integration and transmission
+authorization are not implemented. Team catalogs, badges and match drafts are
+provided by the [preparation API](preparation.md); their Flutter forms are not
+integrated yet. These limitations remain after host deployment.
 
 ## References
 

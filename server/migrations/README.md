@@ -66,6 +66,12 @@ new SQL files.
 records. It preserves existing clubs, users and memberships. The down migration
 deletes invitation records without undoing permissions already granted.
 
+`00004_teams_matches.sql` creates team identities, club catalog relations,
+normalized badge blobs and match drafts. Matches reference catalog/team IDs;
+names and badges are not copied per match. Rolling it back deletes these new
+records without deleting accounts, clubs, memberships or invitations. Badge blobs
+are included in the database backup; no filesystem upload directory is required.
+
 `migrate down` rolls back the latest applied migration. The initial migration's
 down section drops its tables and deletes their data. The club migration's down
 section deletes clubs and memberships. Neither is a reversible club-deactivation

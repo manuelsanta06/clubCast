@@ -97,6 +97,18 @@ a membership and refresh its shared view to check access loss. For single-use
 invitations, follow the [invitation checks](invitations.md#flutter-behavior-and-local-checks).
 Match endpoints are not required.
 
+## Team and match preparation checks
+
+Apply migration 00004 and restart the API. Using an actual club administrator's
+session, create two teams through the [preparation API](preparation.md), upload an
+optional PNG/JPEG badge, then create a draft with their IDs and a scheduled time.
+Rename a team or replace its badge and read the draft again: current identities
+must be reflected without editing the draft. Archive/restore a team and cancel a
+draft to check their independent lifecycles. A broadcaster must receive an empty
+match list; a superadmin without membership cannot operate on that club's drafts.
+No YouTube channel or real broadcast is involved. Existing `.env` files need no
+new settings; the small normalized badge is stored in PostgreSQL.
+
 ## Automated checks
 
 Run from `server/`:

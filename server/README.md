@@ -3,7 +3,8 @@
 Go HTTP API backed by PostgreSQL. Implemented features include password
 registration, email verification codes, revocable sessions, profile retrieval,
 SMTP delivery, clubs, independent membership permissions, single-use broadcaster
-invitations, and health checks. Team, match and YouTube endpoints are not implemented.
+invitations, reusable teams with normalized badges, match drafts, and health checks.
+YouTube integration and transmission authorization are not implemented.
 
 ## Setup and operation
 
@@ -14,6 +15,7 @@ invitations, and health checks. Team, match and YouTube endpoints are not implem
 - [Authentication API](docs/auth.md): request/response formats and session behavior.
 - [Clubs API](docs/clubs.md): club state, memberships, and platform permissions.
 - [Invitations](docs/invitations.md): ten-hour links, acceptance, and domain association.
+- [Preparation](docs/preparation.md): teams, badge uploads, and match drafts.
 - [Administration](docs/administration.md): explicit superadmin promotion.
 - [Migrations](migrations/README.md): schema management and rollback behavior.
 
@@ -49,9 +51,9 @@ are versioned; `bin/` is ignored.
 main.go                 Startup, background cleanup, and graceful shutdown.
 internal/config/        Environment configuration and validation.
 internal/database/      PostgreSQL pool and connection checks.
-internal/httpapi/       JSON endpoints, browser protection, and health checks.
+internal/httpapi/       JSON/image endpoints, browser protection, and health checks.
 internal/auth/          Accounts, verification, sessions, and rate limits.
-internal/clubs/         Club records, memberships, and permission checks.
+internal/clubs/         Clubs, memberships, invitations, teams, badges, and match drafts.
 internal/admin/         Local account promotion and session revocation.
 internal/mailer/        SMTP delivery and email templates.
 cmd/migrate/            Explicit schema migration command.
@@ -63,7 +65,7 @@ docs/                   API, deployment, and development guides.
 ```
 
 HTTP, JSON, and logging use the Go standard library. External libraries include
-`pgx`, `argon2id`, `go-mail`, and Goose.
+`pgx`, `argon2id`, `go-mail`, Goose, and `golang.org/x/image` for badge scaling.
 
 ## Configuration
 
